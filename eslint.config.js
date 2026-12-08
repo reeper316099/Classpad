@@ -13,6 +13,7 @@ export default tseslint.config(
       'packages/server/**',
       'build/**',
       'release/**',
+      'scratch/**',
       '**/dist/**',
       '**/coverage/**',
       'private-fixtures/**',

@@ -17,3 +17,5 @@ apps/web/public/editor/
 cmd/classpad/web/*
 !cmd/classpad/web/README.txt
 /build/
+# design mockups and local screenshots (never committed)
+scratch/
