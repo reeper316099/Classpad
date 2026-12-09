@@ -15,6 +15,7 @@ export default tseslint.config(
       'release/**',
       'scratch/**',
       '**/dist/**',
+      '**/dist-gallery/**',
       '**/coverage/**',
       'private-fixtures/**',
       'node_modules/**',
