@@ -976,6 +976,41 @@ dialog.dlg[open] {
 .hero h1 {
   font-size: var(--text-2xl);
 }
+/* three choices side by side when there is room, so none is left on a row of its own */
+.hero .grid.cards {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+/* the choice's icon sits on a tinted tile, like the empty states */
+.option-card > svg {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--primary);
+}
+/* the custom accent picker is a round swatch like the preset ones; it keeps the native color dialog */
+.swatches input[type='color'] {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--control-border);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.swatches input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatches input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+.swatches input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
 .option-card {
   text-align: left;
   display: flex;

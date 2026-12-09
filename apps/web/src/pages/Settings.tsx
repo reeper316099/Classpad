@@ -72,7 +72,6 @@ export function SettingsPage() {
               aria-label="Custom accent"
               value={ui.accent}
               onChange={(e) => ui.set({ accent: e.target.value })}
-              style={{ width: 34, height: 30, border: 0, background: 'none' }}
             />
           </div>
         </div>
