@@ -278,7 +278,7 @@ export function StudyPage() {
               aria-label="Table, scrollable"
               style={{ maxHeight: 280, overflow: 'auto' }}
             >
-              <table className="t">
+              <table className="t compact">
                 <tbody>
                   {sessions.slice(0, 30).map((s) => {
                     const c = byId.get(s.classId ?? '');

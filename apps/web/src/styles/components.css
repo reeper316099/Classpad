@@ -711,6 +711,18 @@ table.t {
 .t tbody tr:focus-within {
   background: color-mix(in oklab, var(--accent) 5%, transparent);
 }
+/* a table inside a half-width card: no minimum first column, so it fits without a sideways scroll */
+.t.compact td:first-child {
+  min-width: 0;
+  white-space: nowrap;
+}
+.t.compact td {
+  padding-inline: 6px;
+}
+/* chart legends: dark text for the label, the colored line mark says which series */
+.recharts-legend-item-text {
+  color: var(--text) !important;
+}
 /* the title and its labels share one line, so a row is one line tall */
 .t .title-cell {
   gap: 6px 8px;
