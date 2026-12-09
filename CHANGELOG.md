@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### A new look
+
+A visual refresh of the whole interface. Nothing about how Classpad works changed: same data, same shortcuts, same screens. Details and the checks behind it are in [docs/DESIGN.md](docs/DESIGN.md).
+
+- **A calmer, clearer design ("Aurora"):** the indigo-to-pink gradient and sparkle logo stay, but the gradient now marks only the logo and the main button on a screen. Inter (with a display cut for headings) and JetBrains Mono ship inside the app ([licenses](THIRD-PARTY-LICENSES.md)); nothing is loaded from the internet.
+- **Assignments are a list, not a form:** each row is one line (about 11 rows fit where 6 did), and the score and status controls stay quiet until you point at them.
+- **Easier to hit and read:** every button, link and field is at least 24 px tall (edit and delete in tables were 17 px); text and controls meet WCAG AA contrast in light and dark and with all eight accent colors; the keyboard focus ring is always visible; finished items are struck through instead of faded.
+- **Small touches:** sections fade in, progress bars fill, checkboxes tick, the logo turns when you point at it. Everything stops if your system asks for reduced motion.
+- **Fixes along the way:** the dashboard's "This week is heavy" banner had no accessible name for screen readers; the Study table's delete button was cut off; chart legends were hard to read; the Grades header chip stretched across the whole card.
+- **Tested:** new checks for contrast, keyboard use, click-target size, window sizes down to 640 px (200% zoom) and motion rules. Windows and Linux appearance has not been tested yet.
+
 ### Classpad is now one Go program
 
 - The desktop app no longer bundles Electron (a copy of Chromium and Node.js). It is a single Go program that shows the interface in your system's own web view: WebKit on macOS, WebView2 on Windows, WebKitGTK on Linux.
