@@ -13,7 +13,7 @@ import {
   classStyle,
 } from '../components/ui.js';
 import { get, post } from '../lib/api.js';
-import { fmtDuration } from '../lib/dates.js';
+import { fmtDateRange, fmtDuration } from '../lib/dates.js';
 import { useDialogs } from '../lib/dialogs.js';
 import { fixed, fmtTime, pct } from '../lib/format.js';
 import {
@@ -132,7 +132,9 @@ export function DashboardPage() {
     <>
       <PageHead
         title={semester?.name ?? 'Dashboard'}
-        sub={semester?.start && semester.end ? `${semester.start} → ${semester.end}` : undefined}
+        sub={
+          semester?.start && semester.end ? fmtDateRange(semester.start, semester.end) : undefined
+        }
         actions={
           <>
             <button className="btn" onClick={() => dialogs.openTask()}>
@@ -145,21 +147,23 @@ export function DashboardPage() {
         }
       />
       {week && (week.load === 'heavy' || overdue > 0) && (
-        <Link
-          to="/planner?tab=load"
-          className={`card row load-banner ${week.load}`}
-          style={{ color: 'inherit', textDecoration: 'none' }}
-          role="status"
-        >
-          <Icon name="alert" />
-          <b>{week.load === 'heavy' ? 'This week is heavy.' : 'You have overdue work.'}</b>
-          <span className="muted">
-            {week.deadlines} deadline{week.deadlines === 1 ? '' : 's'} this week
-            {overdue ? ` · ${overdue} overdue` : ''}. See the workload view.
-          </span>
-        </Link>
+        // the live-region role goes on a wrapper: on the link itself it removes the link's name
+        <div role="status">
+          <Link
+            to="/planner?tab=load"
+            className={`card row load-banner ${week.load}`}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+          >
+            <Icon name="alert" />
+            <b>{week.load === 'heavy' ? 'This week is heavy.' : 'You have overdue work.'}</b>
+            <span className="muted">
+              {week.deadlines} deadline{week.deadlines === 1 ? '' : 's'} this week
+              {overdue ? ` · ${overdue} overdue` : ''}. See the workload view.
+            </span>
+          </Link>
+        </div>
       )}
-      <div className="row card" style={{ padding: '10px 14px' }}>
+      <div className="row quick-add">
         <input
           className="input grow"
           placeholder='Quick add a task: "Read chapter 3 fri", "Email advisor tomorrow 4pm"'

@@ -142,6 +142,7 @@ export function Shell() {
               to={to}
               end={to === '/'}
               className={({ isActive }) => (isActive ? 'active' : '')}
+              title={label}
             >
               <Icon name={icon} />
               {label}
@@ -153,18 +154,31 @@ export function Shell() {
             </div>
           )}
           {modNav.map(([to, label, icon]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) => (isActive ? 'active' : '')}
+              title={label}
+            >
               <Icon name={icon} />
               {label}
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-foot nav">
-          <NavLink to="/import" className={({ isActive }) => (isActive ? 'active' : '')}>
+          <NavLink
+            to="/import"
+            className={({ isActive }) => (isActive ? 'active' : '')}
+            title="Import & export"
+          >
             <Icon name="import" />
             Import & export
           </NavLink>
-          <NavLink to="/settings" className={({ isActive }) => (isActive ? 'active' : '')}>
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => (isActive ? 'active' : '')}
+            title="Settings"
+          >
             <Icon name="settings" />
             Settings
           </NavLink>
@@ -227,7 +241,11 @@ export function Shell() {
           >
             <Icon name={ui.theme === 'dark' ? 'moon' : 'sun'} />
           </button>
-          <button className="btn primary" onClick={() => dialogs.openAssignment()}>
+          <button
+            className="btn quiet"
+            onClick={() => dialogs.openAssignment()}
+            title="New assignment (A)"
+          >
             <Icon name="plus" size={16} />
             New
           </button>

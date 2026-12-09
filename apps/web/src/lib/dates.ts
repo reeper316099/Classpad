@@ -59,6 +59,12 @@ export const dayLabel = (
   s: string,
   opts: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'short', day: 'numeric' },
 ) => fromIso(s).toLocaleDateString(undefined, opts);
+/** "Sep 25, 2026 – Jan 22, 2027": a date range for display. */
+export const fmtDateRange = (start: string, end: string) => {
+  const f = (s: string) =>
+    fromIso(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return `${f(start)} – ${f(end)}`;
+};
 export const minutesOf = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
   return h! * 60 + m!;

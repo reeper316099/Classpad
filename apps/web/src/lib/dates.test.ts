@@ -3,6 +3,7 @@ import {
   addDays,
   addMonths,
   dowKey,
+  fmtDateRange,
   fmtDuration,
   minutesOf,
   monthGrid,
@@ -45,5 +46,13 @@ describe('dates', () => {
     expect(fmtDuration(60)).toBe('1h');
     expect(fmtDuration(135)).toBe('2h 15m');
     expect(minutesOf('09:30')).toBe(570);
+  });
+});
+
+describe('fmtDateRange', () => {
+  it('writes both ends as month, day and year', () => {
+    expect(fmtDateRange('2026-09-25', '2027-01-22')).toBe(
+      `${new Date(2026, 8, 25).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} – ${new Date(2027, 0, 22).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`,
+    );
   });
 });

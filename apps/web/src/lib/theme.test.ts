@@ -55,6 +55,7 @@ function pairs(t: Record<string, string>, mode: 'light' | 'dark'): Pair[] {
     const link = a[`--accent-text-${mode}`]!;
     for (const g of grounds) out.push([`${name} link/focus on ${g}`, link, v(g), 4.5]);
     out.push([`${name} link on accent tint`, link, over(hex, 0.16, v('surface')), 4.5]);
+    out.push([`${name} active nav item`, link, over(hex, 0.16, v('rail')), 4.5]);
     out.push([`${name} code on inset`, a[`--secondary-text-${mode}`]!, v('surface-2'), 4.5]);
     out.push([`${name} button text, start`, '#ffffff', a['--accent-fill']!, 4.5]);
     out.push([`${name} button text, end`, '#ffffff', a['--accent-fill-2']!, 4.5]);

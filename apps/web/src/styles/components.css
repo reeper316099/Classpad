@@ -57,9 +57,13 @@
   color: var(--text);
 }
 .nav a.active {
-  background: color-mix(in oklab, var(--accent) 16%, transparent);
-  color: var(--text);
-  box-shadow: inset 2px 0 0 var(--primary);
+  background: var(--accent-tint);
+  color: var(--primary);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.nav a:focus-visible {
+  outline-offset: -2px;
 }
 .nav .grow {
   flex: 1;
@@ -71,11 +75,20 @@
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
+/* the main list scrolls when it is long, so the footer (Import & export, Settings) is always reachable */
+.sidebar > nav.nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -8px;
+  padding: 2px 8px;
+}
 .sidebar-foot {
-  margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 2px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
 }
 
 .main {
@@ -118,6 +131,16 @@
 }
 .search-btn:hover {
   border-color: var(--primary);
+}
+/* a long label is cut with an ellipsis instead of wrapping onto several lines */
+.search-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-btn kbd {
+  flex: none;
 }
 .content {
   padding: var(--space-5);
@@ -179,24 +202,26 @@
   margin-left: auto;
 }
 
+/* narrow windows: the sidebar becomes an icon rail (labels stay in the markup for screen readers) */
 @media (max-width: 860px) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: 60px 1fr;
   }
   .sidebar {
-    position: static;
-    height: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+    padding: var(--space-3) var(--space-2);
   }
-  .nav {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .brand {
+    justify-content: center;
+    padding: 4px 0 10px;
+    font-size: 0;
   }
-  .sidebar-foot,
-  .nav-section {
+  .nav a {
+    justify-content: center;
+    padding: 10px 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .nav-group {
     display: none;
   }
   .search-btn {
@@ -236,8 +261,23 @@
 .card-title h3 {
   font-size: var(--text-md);
 }
+/* a class-colored bar on the left edge, straight even when the row has rounded corners */
 .stripe {
-  border-left: 4px solid var(--cc, var(--primary));
+  position: relative;
+}
+.stripe::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--cc, var(--primary));
+}
+/* the quick-add row sits on the page, not in a box of its own */
+.quick-add {
+  flex-wrap: nowrap;
 }
 
 /* ---------- controls ---------- */
@@ -275,6 +315,15 @@
 }
 .btn.primary:hover {
   filter: brightness(1.06);
+}
+/* the quiet call to action: an accent tint instead of a filled button */
+.btn.quiet {
+  background: var(--accent-tint);
+  border-color: transparent;
+  color: var(--primary);
+}
+.btn.quiet:hover {
+  border-color: var(--primary);
 }
 .btn.ghost {
   background: transparent;
@@ -574,6 +623,7 @@ input[type='radio']:not(.md *):disabled {
 
 /* ---------- grade display ---------- */
 .grade-big {
+  font-family: var(--font-display);
   font-size: var(--text-4xl);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -591,7 +641,9 @@ input[type='radio']:not(.md *):disabled {
   color: var(--primary);
 }
 .grade-letter.sm {
-  min-width: 30px;
+  width: 34px;
+  min-width: 34px;
+  padding: 0;
   height: 30px;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
