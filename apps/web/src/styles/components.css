@@ -733,6 +733,12 @@ table.t {
 .t tbody tr:focus-within {
   background: color-mix(in oklab, var(--accent) 5%, transparent);
 }
+/* a hidden label inside a cell is positioned against the cell, so the table's own scroll box clips it
+   (otherwise it sits past the table's right edge and the whole page scrolls sideways) */
+th,
+td {
+  position: relative;
+}
 /* a table inside a half-width card: no minimum first column, so it fits without a sideways scroll */
 .t.compact td:first-child {
   min-width: 0;
