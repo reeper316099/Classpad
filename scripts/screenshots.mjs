@@ -151,6 +151,7 @@ try {
       ['02-classes', '/classes'],
       ['03-class', `/classes/${cls.id}`],
       ['04-assignments', '/assignments'],
+      ['04b-board', '/assignments?view=board'],
       ['05-grades', '/grades'],
       ['06-gpa', '/gpa'],
       ['07-notes', `/notes/${note.id}`],

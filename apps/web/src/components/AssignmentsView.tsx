@@ -97,7 +97,9 @@ export function AssignmentsTable({
             <th className="num">Weight</th>
             <th className="num">Score</th>
             <th>Status</th>
-            <th />
+            <th>
+              <span className="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -106,14 +108,14 @@ export function AssignmentsTable({
             return (
               <tr key={a.id}>
                 <td>
-                  <button
-                    className="btn ghost sm"
-                    style={{ padding: 0, fontWeight: 600, color: 'var(--text)' }}
-                    onClick={() => dialogs.openAssignment({ id: a.id })}
-                  >
-                    {a.title}
-                  </button>
-                  <div className="row tight">
+                  <div className="row tight title-cell">
+                    <button
+                      className="btn ghost sm"
+                      style={{ padding: 0, fontWeight: 600, color: 'var(--text)' }}
+                      onClick={() => dialogs.openAssignment({ id: a.id })}
+                    >
+                      {a.title}
+                    </button>
                     {a.priority === 'important' && <span className="badge danger">Important</span>}
                     {a.type.map((t) => (
                       <span key={t} className="badge">
@@ -150,7 +152,7 @@ export function AssignmentsTable({
                 <td>
                   <select
                     className="select sm"
-                    style={{ width: 130 }}
+                    style={{ width: 116 }}
                     aria-label={`Status of ${a.title}`}
                     value={a.status}
                     onChange={(e) => save.mutate({ id: a.id, data: { status: e.target.value } })}

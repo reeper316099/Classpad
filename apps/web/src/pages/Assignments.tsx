@@ -73,7 +73,7 @@ export function AssignmentsPage() {
           </>
         }
       />
-      <div className="card stack tight">
+      <div className="stack tight">
         <div className="row">
           <input
             className="input grow"

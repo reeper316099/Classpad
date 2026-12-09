@@ -257,6 +257,11 @@
   gap: 8px;
   margin-bottom: var(--space-3);
 }
+.card-title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .card-title h2,
 .card-title h3 {
   font-size: var(--text-md);
@@ -695,15 +700,40 @@ table.t {
   white-space: nowrap;
 }
 .t td {
-  padding: calc(10px * var(--density)) 14px;
+  padding: calc(6px * var(--density)) 14px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
 .t tr:last-child td {
   border-bottom: 0;
 }
-.t tbody tr:hover {
+.t tbody tr:hover,
+.t tbody tr:focus-within {
   background: color-mix(in oklab, var(--accent) 5%, transparent);
+}
+/* the title and its labels share one line, so a row is one line tall */
+.t .title-cell {
+  gap: 6px 8px;
+}
+/* fields inside a table stay quiet until you point at them: an underline for the score, the arrow for the select */
+.t .input.sm {
+  padding-inline: 4px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+.t .input.sm:hover,
+.t .input.sm:focus {
+  border-color: var(--primary);
+}
+.t .select.sm {
+  border-color: transparent;
+  background-color: transparent;
+}
+.t .select.sm:hover,
+.t .select.sm:focus {
+  border-color: var(--control-border);
+  background-color: var(--surface);
 }
 .t td.num,
 .t th.num {
@@ -736,15 +766,28 @@ table.t {
   justify-content: space-between;
 }
 .board-card {
-  background: var(--surface-2);
+  position: relative;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 10px 12px 10px 16px;
   box-shadow: var(--shadow-sm);
-  border-left: 4px solid var(--cc, var(--primary));
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.board-card .btn.ghost {
+  color: var(--text);
+}
+.board-card::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--cc, var(--primary));
 }
 @media (max-width: 860px) {
   .board {
@@ -1037,7 +1080,10 @@ dialog.dlg[open] {
   text-align: left;
   justify-content: flex-start;
   height: auto;
-  min-height: 0;
+  min-height: 28px;
+}
+.t td .btn.ghost.icon {
+  justify-content: center;
 }
 
 /* ---------- notes ---------- */
@@ -1444,6 +1490,7 @@ html.focus-mode .content {
   background: var(--danger);
 }
 .cal-chip {
+  min-height: 24px;
   display: flex;
   align-items: center;
   gap: 4px;
