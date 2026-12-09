@@ -1,14 +1,35 @@
-/* Design tokens. The accent is user-selectable; everything else derives from it. */
+/*
+ * Design tokens: the named values every other stylesheet uses.
+ * The accent is user-selectable. applyAppearance() derives readable shades from it
+ * (see accentTokens in lib/color.ts); the values below are the Indigo defaults.
+ * lib/theme.test.ts checks the contrast of these colors in both themes.
+ */
+
+/* the latin cut of Inter with optical sizing, for large headings only */
+@font-face {
+  font-family: 'Inter Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --accent: #6366f1;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter Display', var(--font-sans);
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  /* corners */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
+  /* spacing, in steps of 4 and 8 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -16,97 +37,132 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+
+  /* type scale */
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.125rem;
   --text-xl: 1.5rem;
   --text-2xl: 2rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.75rem;
 
+  /* motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 160ms;
+  --dur-slow: 220ms;
+
+  /* stacking order, lowest first */
+  --z-raised: 1;
+  --z-lifted: 2;
+  --z-sticky: 3;
+  --z-float: 4;
+  --z-topbar: 20;
+  --z-toast: 100;
+  --z-menu: 900;
+  --z-popover: 1000;
+  --z-tooltip: 1001;
+
   --density: 1;
+
+  /* accent, as set by the app */
+  --accent: #6366f1;
+  --accent-fill: #595cd9;
+  --accent-fill-2: #9150b5;
+  --accent-text-light: #5053c3;
+  --accent-text-dark: #8f91f5;
+  --secondary-text-light: #8147a1;
+  --secondary-text-dark: #bc87d8;
 
   /* light theme */
   color-scheme: light;
-  --bg: #f4f5fb;
-  --bg-glow-1: color-mix(in oklab, var(--accent) 14%, transparent);
-  --bg-glow-2: color-mix(in oklab, var(--secondary) 12%, transparent);
-  --surface: rgb(255 255 255 / 0.74);
-  --surface-2: #ffffff;
+  --bg: #f5f5fa;
+  --rail: #fbfbfe;
+  --surface: #ffffff;
+  --surface-2: #efeff6;
+  --surface-3: #e7e7f1;
   --surface-solid: #ffffff;
-  --border: rgb(20 24 40 / 0.1);
-  --border-strong: rgb(20 24 40 / 0.2);
-  --text: #151826;
-  --text-muted: #5a6078;
-  --success: #0a7048;
-  --warning: #b36b00;
-  --danger: #b0243d;
-  --info: #2563eb;
-  --shadow-sm: 0 1px 2px rgb(20 24 40 / 0.06), 0 1px 1px rgb(20 24 40 / 0.04);
-  --shadow-md: 0 4px 14px rgb(20 24 40 / 0.08), 0 1px 3px rgb(20 24 40 / 0.06);
-  --shadow-lg: 0 18px 48px rgb(20 24 40 / 0.16), 0 4px 12px rgb(20 24 40 / 0.08);
-  --scrim: rgb(15 18 30 / 0.42);
+  --border: #e1e1ec;
+  --border-strong: #cdcdde;
+  --control-border: #85879f;
+  --text: #16172a;
+  --text-muted: #555972;
+  --success: #0a6b45;
+  --warning: #8a5200;
+  --danger: #ae2240;
+  --info: #1d55c9;
+
+  /* elevation: flat, resting, raised, overlay */
+  --shadow-sm: 0 1px 2px rgb(20 20 50 / 0.05), 0 4px 16px rgb(20 20 50 / 0.04);
+  --shadow-md: 0 4px 14px rgb(20 20 50 / 0.09), 0 1px 3px rgb(20 20 50 / 0.06);
+  --shadow-lg: 0 18px 48px rgb(20 20 50 / 0.18), 0 4px 12px rgb(20 20 50 / 0.08);
+  --scrim: rgb(15 16 32 / 0.45);
+  --primary: var(--accent-text-light);
+  --secondary: var(--secondary-text-light);
   --cc-fg: var(--cc-fg-light);
 }
 
+/* roles built from the values above */
 :root {
-  --primary: var(--accent);
-  --secondary: color-mix(in oklab, var(--accent) 55%, #ec4899);
+  --primary-fill: var(--accent-fill);
   --on-primary: #ffffff;
-  --gradient-primary: linear-gradient(135deg, var(--primary), var(--secondary));
-  --gradient-surface: linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.6));
-  --glow-accent:
-    0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent),
-    0 8px 28px color-mix(in oklab, var(--accent) 28%, transparent);
-  --focus-ring: 0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
+  --gradient-primary: linear-gradient(135deg, var(--accent-fill), var(--accent-fill-2));
+  --glow-accent: 0 6px 18px color-mix(in srgb, var(--accent-fill) 30%, transparent);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d0f1a;
-  --bg-glow-1: color-mix(in oklab, var(--accent) 22%, transparent);
-  --bg-glow-2: color-mix(in oklab, var(--secondary) 16%, transparent);
-  --surface: rgb(28 31 48 / 0.72);
-  --surface-2: #1a1d2e;
-  --surface-solid: #151828;
-  --border: rgb(255 255 255 / 0.1);
-  --border-strong: rgb(255 255 255 / 0.22);
-  --text: #eef0fa;
-  --text-muted: #a3a9c4;
-  --success: #3ddc97;
-  --warning: #f0b34a;
-  --danger: #ff6b84;
-  --info: #7aa7ff;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --bg: #0f1020;
+  --rail: #141628;
+  --surface: #181a2d;
+  --surface-2: #20233a;
+  --surface-3: #292d48;
+  --surface-solid: #1c1f34;
+  --border: #2c2f49;
+  --border-strong: #3d4162;
+  --control-border: #6b6f93;
+  --text: #eceefa;
+  --text-muted: #a8adca;
+  --success: #46d99a;
+  --warning: #efb659;
+  --danger: #ff7d93;
+  --info: #8db2ff;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-md: 0 6px 18px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
   --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.55), 0 4px 14px rgb(0 0 0 / 0.35);
   --scrim: rgb(0 0 0 / 0.6);
-  --gradient-surface: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  --primary: var(--accent-text-dark);
+  --secondary: var(--secondary-text-dark);
   --cc-fg: var(--cc-fg-dark);
 }
 
+/* the same dark values when the choice is "system" (the test checks they match) */
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
     color-scheme: dark;
-    --bg: #0d0f1a;
-    --bg-glow-1: color-mix(in oklab, var(--accent) 22%, transparent);
-    --bg-glow-2: color-mix(in oklab, var(--secondary) 16%, transparent);
-    --surface: rgb(28 31 48 / 0.72);
-    --surface-2: #1a1d2e;
-    --surface-solid: #151828;
-    --border: rgb(255 255 255 / 0.1);
-    --border-strong: rgb(255 255 255 / 0.22);
-    --text: #eef0fa;
-    --text-muted: #a3a9c4;
-    --success: #3ddc97;
-    --warning: #f0b34a;
-    --danger: #ff6b84;
-    --info: #7aa7ff;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --bg: #0f1020;
+    --rail: #141628;
+    --surface: #181a2d;
+    --surface-2: #20233a;
+    --surface-3: #292d48;
+    --surface-solid: #1c1f34;
+    --border: #2c2f49;
+    --border-strong: #3d4162;
+    --control-border: #6b6f93;
+    --text: #eceefa;
+    --text-muted: #a8adca;
+    --success: #46d99a;
+    --warning: #efb659;
+    --danger: #ff7d93;
+    --info: #8db2ff;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
     --shadow-md: 0 6px 18px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
     --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.55), 0 4px 14px rgb(0 0 0 / 0.35);
     --scrim: rgb(0 0 0 / 0.6);
-    --gradient-surface: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+    --primary: var(--accent-text-dark);
+    --secondary: var(--secondary-text-dark);
     --cc-fg: var(--cc-fg-dark);
   }
 }

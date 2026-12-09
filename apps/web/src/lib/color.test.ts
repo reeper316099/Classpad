@@ -20,7 +20,7 @@ describe('color contrast', () => {
       const t = classTokens(c);
       const light = (parseInt(c.slice(1), 16), t['--cc-fg-light']!);
       expect(contrast(light, mixed(c, '#ffffff'))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(t['--cc-fg-dark']!, mixed(c, '#1a1d2e'))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t['--cc-fg-dark']!, mixed(c, '#181a2d'))).toBeGreaterThanOrEqual(4.5);
     }
   });
   it('leaves already-readable colors untouched', () =>

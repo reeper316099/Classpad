@@ -14,10 +14,7 @@ body {
   margin: 0;
   font: 400 var(--text-md)/1.5 var(--font-sans);
   color: var(--text);
-  background:
-    radial-gradient(900px 500px at 8% -10%, var(--bg-glow-1), transparent 60%),
-    radial-gradient(800px 480px at 100% 0%, var(--bg-glow-2), transparent 60%), var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
   text-size-adjust: 100%;
@@ -31,8 +28,9 @@ h4 {
   letter-spacing: -0.01em;
 }
 h1 {
+  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 650;
+  font-weight: 680;
 }
 h2 {
   font-size: var(--text-lg);
@@ -69,18 +67,22 @@ kbd {
   padding: 1px 6px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 ::selection {
   background: color-mix(in oklab, var(--accent) 35%, transparent);
 }
+/* one visible keyboard focus everywhere, native controls included */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* themed scrollbars where the engine supports it; others keep native ones, which follow color-scheme */
+:root {
+  scrollbar-color: var(--control-border) transparent;
 }
 .sr-only {
   position: absolute;
@@ -95,7 +97,7 @@ kbd {
 .hide-grades .sens {
   filter: blur(7px);
   user-select: none;
-  transition: filter 0.2s var(--ease);
+  transition: filter var(--dur) var(--ease);
 }
 .hide-grades .sens:hover {
   filter: blur(7px);

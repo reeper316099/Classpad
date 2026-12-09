@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { prefStorage } from './prefs.js';
 import { setHour12Default } from './format.js';
+import { accentTokens } from './color.js';
 import { DEFAULT_POMODORO, type PomodoroConfig } from './pomodoro.js';
 
 export type Theme = 'system' | 'light' | 'dark';
@@ -120,7 +121,8 @@ export function applyAppearance(
 ) {
   root.dataset.theme = s.theme;
   root.dataset.density = s.density;
-  root.style.setProperty('--accent', s.accent);
+  for (const [name, value] of Object.entries(accentTokens(s.accent)))
+    root.style.setProperty(name, value);
   root.classList.toggle('hide-grades', s.hideGrades);
   root.classList.toggle('hide-journal', s.hideJournal);
 }

@@ -114,15 +114,15 @@
   height: 18px;
   margin: 0.3em 3px 0 2px;
   border: 1.5px solid var(--text-muted);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   line-height: 1;
-  color: #fff;
+  color: var(--on-primary);
   cursor: pointer;
 }
 .af-check.on {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-fill);
+  border-color: var(--primary-fill);
 }
 .af-check:hover {
   border-color: var(--text);
@@ -134,7 +134,7 @@
 .af-chevron {
   width: 22px;
   font-size: 0.62rem;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: transform 0.12s;
 }
@@ -152,13 +152,13 @@
 }
 .af-callout > .af-row {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--be-tint);
 }
 .af-icon {
   font-size: 1.1em;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 .af-icon:hover {
   background: color-mix(in oklab, var(--text) 9%, transparent);
@@ -166,7 +166,7 @@
 
 /* code */
 .af-code-wrap {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--be-code-bg);
   border: 1px solid var(--border);
   margin: 4px 0;
@@ -184,7 +184,7 @@
   font: inherit;
   font-size: 0.78rem;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .af-code-head button:hover {
@@ -213,7 +213,7 @@
   font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: var(--be-code-bg);
   color: var(--danger);
 }
@@ -236,7 +236,7 @@
 }
 .af-imath {
   padding: 0 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
 .af-imath:hover {
@@ -246,7 +246,7 @@
 /* blocks you can't type in (divider, equation, image, table, raw Markdown) */
 .af-atom {
   margin: 6px 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   outline: none;
 }
 .af-divider .af-atom {
@@ -269,7 +269,7 @@
 .af-img {
   display: block;
   max-width: 100%;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .af-table-wrap {
   overflow-x: auto;
@@ -310,7 +310,7 @@
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 2px 8px;
 }
 .af-table-add:hover {
@@ -330,7 +330,7 @@
 /* hover handle: + adds a block, ⋮⋮ drags or opens the block menu */
 .be-handle {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z-float);
   left: max(0px, calc(50% - 430px + 6px));
   display: flex;
   gap: 1px;
@@ -343,7 +343,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -369,8 +369,8 @@
   height: 3px;
   margin-left: max(0px, calc(50% - 430px + 64px));
   background: var(--primary);
-  border-radius: 2px;
-  z-index: 3;
+  border-radius: var(--radius-xs);
+  z-index: var(--z-sticky);
   pointer-events: none;
 }
 
@@ -404,7 +404,7 @@
 /* small editing popovers (link, equations, raw Markdown, image description) */
 .be-pop {
   position: fixed;
-  z-index: 1001;
+  z-index: var(--z-tooltip);
   width: 360px;
   max-width: calc(100vw - 16px);
   display: grid;
@@ -412,7 +412,7 @@
   padding: 12px;
   background: var(--surface-solid);
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
 .be-pop-field {

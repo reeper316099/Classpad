@@ -36,7 +36,7 @@
   margin-left: -1.2em;
 }
 .md input[type='checkbox'] {
-  accent-color: var(--primary);
+  accent-color: var(--primary-fill);
   margin-right: 6px;
 }
 .md blockquote {
@@ -57,7 +57,7 @@
   font-size: 0.88em;
   background: color-mix(in oklab, var(--text-muted) 16%, transparent);
   padding: 0.1em 0.35em;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .md pre {
   background: var(--surface-2);
@@ -98,7 +98,7 @@
 .md a.wikilink {
   background: color-mix(in oklab, var(--accent) 14%, transparent);
   padding: 0 0.35em;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
 }
 .md a.wikilink.missing {
@@ -156,7 +156,7 @@
   align-items: baseline;
   gap: 0.45em;
   font-weight: 600;
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--radius-sm);
 }
 .md details > summary::-webkit-details-marker {
   display: none;

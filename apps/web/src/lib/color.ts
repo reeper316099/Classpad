@@ -44,7 +44,27 @@ export function classTokens(color: string): Record<string, string> {
   return {
     '--cc': color,
     '--cc-fg-light': ensureContrast(color, tint(color, '#ffffff')),
-    '--cc-fg-dark': ensureContrast(color, tint(color, '#1a1d2e')),
+    '--cc-fg-dark': ensureContrast(color, tint(color, '#181a2d')),
+  };
+}
+
+/**
+ * The user picks any accent; these are the shades the interface actually paints with.
+ * Fills carry white text. Text shades read on the theme's inset surface and on an accent tint.
+ * The surface colors here match styles/tokens.css (lib/theme.test.ts checks the result).
+ */
+export function accentTokens(accent: string): Record<string, string> {
+  const second = mix(accent, '#ec4899', 0.45);
+  const readable = (color: string, surface: string, inset: string) =>
+    ensureContrast(ensureContrast(color, inset, 4.6), mix(surface, accent, 0.16), 4.6);
+  return {
+    '--accent': accent,
+    '--accent-fill': ensureContrast(accent, '#ffffff', 4.6),
+    '--accent-fill-2': ensureContrast(second, '#ffffff', 4.6),
+    '--accent-text-light': readable(accent, '#ffffff', '#efeff6'),
+    '--accent-text-dark': readable(accent, '#181a2d', '#20233a'),
+    '--secondary-text-light': readable(second, '#ffffff', '#efeff6'),
+    '--secondary-text-dark': readable(second, '#181a2d', '#20233a'),
   };
 }
 
