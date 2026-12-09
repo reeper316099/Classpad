@@ -288,6 +288,10 @@
 }
 .btn.danger {
   color: var(--danger);
+  border-color: var(--danger);
+}
+.btn.danger:hover {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
 }
 .btn.sm {
   min-height: 30px;
@@ -301,6 +305,27 @@
 .btn[disabled] {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.btn.primary[disabled] {
+  box-shadow: none;
+}
+/* loading: the label stays, a small ring spins after it */
+.btn[aria-busy='true'] {
+  pointer-events: none;
+}
+.btn[aria-busy='true']::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .input,
@@ -328,11 +353,43 @@
 .textarea:focus-visible {
   outline-offset: 0;
 }
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+  cursor: not-allowed;
+}
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+/* the select arrow is drawn in CSS so it follows the theme */
+.select {
+  appearance: none;
+  padding-right: 32px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
 .input.sm,
 .select.sm {
   min-height: 30px;
   padding: 3px 8px;
   font-size: var(--text-sm);
+}
+.select.sm {
+  padding-right: 26px;
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 9px) 50%;
 }
 .input.num {
   text-align: right;
@@ -371,31 +428,77 @@
 .check input {
   width: 16px;
   height: 16px;
-  accent-color: var(--primary-fill);
+}
+/* checkbox and radio: a visible 3:1 edge, accent fill when on (the editors keep their own) */
+input[type='checkbox']:not(.md *),
+input[type='radio']:not(.md *) {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-xs);
+  background: var(--surface) center / 12px no-repeat;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+input[type='radio']:not(.md *) {
+  border-radius: 50%;
+}
+input[type='checkbox']:not(.md *):hover,
+input[type='radio']:not(.md *):hover {
+  border-color: var(--primary);
+}
+input[type='checkbox']:not(.md *):checked,
+input[type='radio']:not(.md *):checked,
+input[type='checkbox']:not(.md *):indeterminate {
+  border-color: var(--primary);
+  background-color: var(--primary-fill);
+}
+input[type='checkbox']:not(.md *):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+input[type='checkbox']:not(.md *):indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+}
+input[type='radio']:not(.md *):checked {
+  box-shadow: inset 0 0 0 3px var(--surface);
+}
+input[type='checkbox']:not(.md *):disabled,
+input[type='radio']:not(.md *):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .segmented {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   gap: 2px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
 }
 .segmented button {
   border: 0;
   background: transparent;
   padding: 5px 14px;
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--radius-md) - 2px);
   color: var(--text-muted);
   font-weight: 560;
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+.segmented button:hover {
+  color: var(--text);
 }
 .segmented button[aria-pressed='true'],
 .segmented button[aria-selected='true'] {
-  background: var(--gradient-primary);
-  color: var(--on-primary);
-  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--control-border),
+    var(--shadow-sm);
 }
 
 .tabs {
@@ -484,9 +587,8 @@
   padding: 0 10px;
   border-radius: var(--radius-lg);
   font-weight: 750;
-  background: var(--gradient-primary);
-  color: var(--on-primary);
-  box-shadow: var(--glow-accent);
+  background: var(--accent-tint);
+  color: var(--primary);
 }
 .grade-letter.sm {
   min-width: 30px;
@@ -495,9 +597,8 @@
   font-size: var(--text-sm);
 }
 .grade-letter.none {
-  background: color-mix(in oklab, var(--text-muted) 16%, transparent);
+  background: color-mix(in srgb, var(--text-muted) 14%, var(--surface));
   color: var(--text-muted);
-  box-shadow: none;
 }
 .delta.up {
   color: var(--success);
@@ -514,7 +615,7 @@
 .meter > i {
   display: block;
   height: 100%;
-  background: var(--gradient-primary);
+  background: var(--primary-fill);
   border-radius: inherit;
   transition: width 0.4s var(--ease);
 }
@@ -533,8 +634,9 @@ table.t {
 .t th {
   text-align: left;
   font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  background: var(--surface-2);
   color: var(--text-muted);
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
@@ -749,6 +851,13 @@ dialog.dlg[open] {
 .empty h2 {
   color: var(--text);
 }
+.empty > svg {
+  box-sizing: content-box;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-tint);
+  color: var(--primary);
+}
 .hero {
   max-width: 880px;
   margin: 8vh auto;
@@ -849,7 +958,7 @@ dialog.dlg[open] {
   color: var(--info);
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--border), transparent, var(--border));
+  background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
   background-size: 200% 100%;
   animation: sh 1.4s infinite;
   border-radius: var(--radius-md);
@@ -1189,9 +1298,8 @@ html.focus-mode .content {
   border-radius: 50%;
 }
 .week-dayhead.today b {
-  background: var(--gradient-primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
-  box-shadow: var(--glow-accent);
 }
 .week-allday {
   border-bottom: 1px solid var(--border);
@@ -1351,7 +1459,7 @@ html.focus-mode .content {
   border-radius: 50%;
 }
 .month-cell.today .month-num {
-  background: var(--gradient-primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
 }
 .agenda-row {
@@ -1366,11 +1474,6 @@ html.focus-mode .content {
 .agenda-time {
   width: 92px;
   flex: none;
-}
-.agenda-row input[type='checkbox'] {
-  accent-color: var(--primary-fill);
-  width: 16px;
-  height: 16px;
 }
 .load-banner.heavy {
   border-color: color-mix(in oklab, var(--danger) 50%, var(--border));

@@ -6,6 +6,9 @@
 //   node scripts/screenshots.mjs                       # the README set, into docs/screenshots
 //   node scripts/screenshots.mjs --all --out DIR       # every screen and state, both themes
 //   options: --engine chromium|webkit (default chromium; webkit is the macOS and Linux app's engine)
+//            --web DIR   the built interface to serve (default apps/web/dist)
+//            --gallery   also shoot the development-only component gallery (needs a build made with
+//                        VITE_COMPONENT_GALLERY=1, passed with --web)
 import { chromium, webkit } from '@playwright/test';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -22,6 +25,7 @@ const arg = (name, def) => {
   return i > 0 ? process.argv[i + 1] : def;
 };
 const all = process.argv.includes('--all');
+const gallery = process.argv.includes('--gallery');
 const engine = arg('engine', 'chromium') === 'webkit' ? webkit : chromium;
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(root, arg('out', 'docs/screenshots'));
@@ -41,7 +45,7 @@ const server = spawn(
     '--data-dir',
     path.join(work, 'data'),
     '--static',
-    path.join(root, 'apps/web/dist'),
+    path.resolve(root, arg('web', 'apps/web/dist')),
     '--exit-with-stdin',
   ],
   {
@@ -82,9 +86,9 @@ async function open(scheme, size = { width: 1280, height: 800 }) {
   await page.goto(`${url}/`);
   return { context, page };
 }
-async function shot(page, name, scheme) {
+async function shot(page, name, scheme, fullPage = false) {
   await page.waitForTimeout(800);
-  await page.screenshot({ path: path.join(out, `${name}-${scheme}.png`) });
+  await page.screenshot({ path: path.join(out, `${name}-${scheme}.png`), fullPage });
 }
 const go = (page, route) => page.evaluate((h) => (location.hash = h), route);
 
@@ -177,6 +181,14 @@ try {
       await page.locator('h1').click();
       for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
       await shot(page, '18-focus', scheme);
+      if (gallery) {
+        // the development-only component gallery, which sits inside the app (scrolls inside .main)
+        await go(page, '/dev/components');
+        await page.addStyleTag({
+          content: '.sidebar{position:static!important;height:auto!important}',
+        });
+        await shot(page, '20-gallery', scheme, true);
+      }
       await context.close();
     }
     // the app's minimum window, a large one, and 200% zoom of the default

@@ -27,6 +27,13 @@ import { SettingsPage } from './pages/Settings.js';
 const StudyPage = lazy(() => import('./pages/Study.js').then((m) => ({ default: m.StudyPage })));
 const GpaPage = lazy(() => import('./pages/Gpa.js').then((m) => ({ default: m.GpaPage })));
 
+// Development only: a page that shows every shared component. The build flag is replaced by a constant,
+// so a normal build drops this page and its stylesheet. See dev/ComponentGallery.tsx.
+const Gallery =
+  import.meta.env.VITE_COMPONENT_GALLERY === '1'
+    ? lazy(() => import('./dev/ComponentGallery.js'))
+    : null;
+
 let lastError = { msg: '', at: 0 };
 /** A failed request must never just look like "no data": tell the user once, with the reason. */
 const client = new QueryClient({
@@ -93,6 +100,16 @@ export function App() {
                   </Suspense>
                 }
               />
+              {Gallery && (
+                <Route
+                  path="dev/components"
+                  element={
+                    <Suspense fallback={null}>
+                      <Gallery />
+                    </Suspense>
+                  }
+                />
+              )}
               <Route path="import" element={<ImportExportPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="notes/:id?" element={<NotesPage />} />

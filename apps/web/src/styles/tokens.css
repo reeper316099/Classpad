@@ -108,6 +108,7 @@
 :root {
   --primary-fill: var(--accent-fill);
   --on-primary: #ffffff;
+  --accent-tint: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --gradient-primary: linear-gradient(135deg, var(--accent-fill), var(--accent-fill-2));
   --glow-accent: 0 6px 18px color-mix(in srgb, var(--accent-fill) 30%, transparent);
 }

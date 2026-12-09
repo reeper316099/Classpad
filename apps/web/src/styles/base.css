@@ -50,6 +50,11 @@ a {
 a:hover {
   text-decoration: underline;
 }
+/* links inside sentences are underlined so they don't rely on color alone */
+:is(p, .hint, .sub, .note, .muted) a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 button,
 input,
 select,
@@ -110,5 +115,8 @@ kbd {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .skeleton {
+    animation: none;
   }
 }

@@ -1,0 +1,53 @@
+/* Layout for the development-only component gallery (never part of a production build). */
+.gallery .gal-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.gallery .gal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-end;
+}
+.gallery .gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.gallery .gal-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.gallery .gal-cell > .skeleton,
+.gallery .gal-cell > .empty {
+  align-self: stretch;
+}
+.gallery .gal-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+.gallery .gal-swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gallery .gal-swatch span {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+}
+.gallery .gal-accent {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.gallery .toasts {
+  position: static;
+  align-items: flex-start;
+}
