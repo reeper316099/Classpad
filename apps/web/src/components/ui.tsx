@@ -210,7 +210,9 @@ export function Breakdown({
                     <th>Score</th>
                     <th>Weight</th>
                     <th>Product</th>
-                    <th />
+                    <th>
+                      <span className="sr-only">Note</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

@@ -980,10 +980,42 @@ dialog.dlg[open] {
   gap: var(--space-2);
 }
 .step {
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 10px 12px;
-  background: var(--surface);
+  background: var(--surface-2);
+}
+/* a disclosure arrow drawn in CSS, so it matches in every webview and follows the text color */
+details > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast);
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+/* a chip inside a column keeps its own width instead of stretching across the card */
+.stack > .badge {
+  align-self: flex-start;
+}
+/* a text button inside muted help text reads as a link */
+.muted .btn.ghost {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .step .lbl {
   display: flex;
@@ -1033,6 +1065,7 @@ dialog.dlg[open] {
     0 0 0 4px var(--text);
 }
 .kv {
+  margin: 0;
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 6px 16px;
