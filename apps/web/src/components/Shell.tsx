@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDialogs } from '../lib/dialogs.js';
 import { useSelectedSemester } from '../lib/hooks.js';
 import { MODULES, isOn } from '../lib/modules.js';
@@ -47,6 +47,7 @@ const SHORTCUTS: [string, string][] = [
 export function Shell() {
   const ui = useUi();
   const nav = useNavigate();
+  const section = useLocation().pathname.split('/')[1] ?? '';
   const dialogs = useDialogs();
   const { semester, semesters } = useSelectedSemester();
   const qc = useQueryClient();
@@ -250,7 +251,7 @@ export function Shell() {
             New
           </button>
         </header>
-        <main className="content" id="main">
+        <main className="content" id="main" key={section}>
           <Outlet />
         </main>
       </div>

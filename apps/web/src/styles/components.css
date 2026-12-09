@@ -24,6 +24,13 @@
   font-size: var(--text-lg);
   letter-spacing: -0.02em;
 }
+/* a small turn of the sparkle when you point at the logo */
+.brand-mark svg {
+  transition: transform var(--dur-slow) var(--ease);
+}
+.brand-mark:hover svg {
+  transform: rotate(90deg) scale(1.1);
+}
 .brand-mark {
   width: 30px;
   height: 30px;
@@ -142,7 +149,9 @@
 .search-btn kbd {
   flex: none;
 }
+/* each section fades in and rises a few pixels when you open it (see key= on <main> in Shell) */
 .content {
+  animation: rise var(--dur) var(--ease) backwards;
   padding: var(--space-5);
   max-width: 1280px;
   width: 100%;
@@ -493,9 +502,11 @@ input[type='radio']:not(.md *) {
   vertical-align: -3px;
   border: 1.5px solid var(--control-border);
   border-radius: var(--radius-xs);
-  background: var(--surface) center / 12px no-repeat;
+  background: var(--surface) center / 0 no-repeat;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    background-size var(--dur) cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 input[type='radio']:not(.md *) {
   border-radius: 50%;
@@ -509,6 +520,10 @@ input[type='radio']:not(.md *):checked,
 input[type='checkbox']:not(.md *):indeterminate {
   border-color: var(--primary);
   background-color: var(--primary-fill);
+}
+input[type='checkbox']:not(.md *):checked,
+input[type='checkbox']:not(.md *):indeterminate {
+  background-size: 12px;
 }
 input[type='checkbox']:not(.md *):checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
@@ -674,7 +689,14 @@ input[type='radio']:not(.md *):disabled {
   height: 100%;
   background: var(--primary-fill);
   border-radius: inherit;
-  transition: width 0.4s var(--ease);
+  transform-origin: left;
+  animation: grow var(--dur-slow) var(--ease) 80ms backwards;
+}
+/* the bar fills in once when it appears (transform only, so it never re-lays-out the page) */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* ---------- tables ---------- */
@@ -959,6 +981,7 @@ dialog.dlg[open] {
   color: var(--text);
 }
 .empty > svg {
+  animation: pop-in var(--dur-slow) var(--ease) backwards;
   box-sizing: content-box;
   padding: 14px;
   border-radius: var(--radius-lg);
@@ -977,10 +1000,32 @@ dialog.dlg[open] {
   font-size: var(--text-2xl);
 }
 /* three choices side by side when there is room, so none is left on a row of its own */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
 .hero .grid.cards {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 /* the choice's icon sits on a tinted tile, like the empty states */
+/* first-run choices rise in one after another */
+.hero .option-card {
+  animation: rise var(--dur-slow) var(--ease) backwards;
+}
+.hero .option-card:nth-child(2) {
+  animation-delay: 60ms;
+}
+.hero .option-card:nth-child(3) {
+  animation-delay: 120ms;
+}
 .option-card > svg {
   box-sizing: content-box;
   padding: 9px;
@@ -1677,7 +1722,6 @@ html.focus-mode .content {
   width: 70%;
   border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-xs);
   min-height: 4px;
-  transition: height 0.4s var(--ease);
 }
 .heat {
   display: grid;

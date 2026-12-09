@@ -17,7 +17,7 @@ export default defineConfig({
     testTimeout: 30_000,
     hookTimeout: 30_000,
     // CSS imports are blank in tests by default; the contrast test reads the real tokens
-    css: { include: [/tokens\.css/] },
+    css: { include: [/(tokens|base|components)\.css/] },
     environment: 'node',
     environmentMatchGlobs: [['apps/web/src/**/*.test.tsx', 'jsdom']],
   },
