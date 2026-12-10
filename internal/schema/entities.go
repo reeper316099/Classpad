@@ -81,6 +81,7 @@ var (
 		F("dates", opt(Obj(F("start", iso()), F("end", iso())))),
 		F("color", Default(String(), val("#6366f1"))),
 		F("syllabusAttachmentId", opt(str())),
+		F("studyGuideIds", opt(Array(str()))),
 		F("quickNotes", opt(str())),
 		F("gradingSchemeId", Default(String(), val("default"))),
 		F("honorsLevel", Default(HonorsLevel, val("regular"))),

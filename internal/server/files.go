@@ -121,7 +121,7 @@ func (t *Templates) Remove(id string) error {
 var attachmentMIME = map[string]string{
 	"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "webp": "image/webp",
 	"svg": "image/svg+xml", "pdf": "application/pdf", "txt": "text/plain", "md": "text/markdown",
-	"csv": "text/csv", "json": "application/json",
+	"csv": "text/csv", "json": "application/json", "html": "text/html", "htm": "text/html",
 	"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 	"pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 	"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

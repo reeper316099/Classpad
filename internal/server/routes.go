@@ -318,7 +318,22 @@ func (a *App) registerRoutes() {
 				}
 			}
 		}
-		return ctx.Classes.Delete(id)
+		var guides []string
+		if cur := ctx.Classes.Get(id); cur != nil {
+			guides = cur.Strings("studyGuideIds")
+		}
+		if err := ctx.Classes.Delete(id); err != nil {
+			return err
+		}
+		// the class's study guides go with it, unless something else still uses the file
+		for _, g := range guides {
+			if att := ctx.Attachments.Get(g); att != nil && !a.attachmentReferenced(att) {
+				if err := a.atts.Remove(att); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
 	}
 	removeAssignment := func(id string) error {
 		if err := ctx.Tasks.PatchMany(idsWhere(ctx.Tasks.List(), func(x *jsv.Obj) bool { return optStr(x, "assignmentId") == id }),
@@ -886,6 +901,8 @@ func (a *App) registerRoutes() {
 		}
 		return jsv.Undefined, nil
 	})
+
+	a.registerStudyGuides()
 
 	// ---- attachments ----
 	a.add("GET", "/attachments", func(q *request) (any, error) { return applyList(ctx.Attachments.List(), q.query) })

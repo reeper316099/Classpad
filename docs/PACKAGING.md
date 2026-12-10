@@ -38,6 +38,7 @@ lock files (`lockfile`, `Singleton*`) next to your data; backups skip all of the
 ```bash
 npm run desktop          # build the desktop app and open it (on your own data folder)
 npm run desktop:dist     # installers for the current OS in ./release
+npm run install:mac      # build for this Mac and install /Applications/Classpad.app (macOS)
 npm run e2e              # end-to-end tests: the interface against the Go server in WebKit and Chromium
 CLASSPAD_SELFTEST=1 CLASSPAD_DATA_DIR=/tmp/st ./build/classpad   # the desktop app's self-test
 ```
@@ -52,6 +53,12 @@ CLASSPAD_SELFTEST=1 CLASSPAD_DATA_DIR=/tmp/st ./build/classpad   # the desktop a
   built against (2.38 when built on Ubuntu 24.04: Ubuntu 24.04+, Debian 13+, Fedora 39+). The packages declare
   that glibc version, read from the binary, so older systems refuse them instead of installing an app that cannot
   start.
+
+`npm run install:mac` (`scripts/install-mac.mjs`) is for your own Mac: it builds for this Mac's chip,
+signs the app ad hoc, swaps it into `/Applications` (the old copy is replaced) and then deletes everything it
+made (temporary folder, `build/`, the copied web interface), checking that no other `Classpad.app` is left
+behind. It stops without changing anything if Classpad is running. Your data folder is never touched.
+`--dest <folder>` installs somewhere else; `--version x.y.z` sets the version shown (default: the latest tag).
 
 Packaging files live in `packaging/` (Info.plist, the Windows manifest and installer script, the Linux
 `.desktop` file and package description). Icons come from `packaging/icons`, made by

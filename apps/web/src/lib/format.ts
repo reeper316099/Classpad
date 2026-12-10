@@ -102,3 +102,11 @@ export function scoreText(score: unknown): string {
 }
 
 export const typeLabel = (t: string) => t.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+
+/** 1536 → "2 KB", 5_300_000 → "5.1 MB". Never "0 KB" for a non-empty file. */
+export function fmtBytes(n: number): string {
+  if (n <= 0) return '0 KB';
+  if (n < 1_000_000) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  if (n < 1_073_741_824) return `${(n / 1_048_576).toFixed(1)} MB`;
+  return `${(n / 1_073_741_824).toFixed(2)} GB`;
+}

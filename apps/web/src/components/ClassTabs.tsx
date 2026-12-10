@@ -6,6 +6,7 @@ import { Empty, Skeleton } from './ui.js';
 import { get, patch } from '../lib/api.js';
 import { attachmentBlobUrl, parseAttachmentLink, uploadForMarkdown } from '../lib/attachments.js';
 import { useDialogs } from '../lib/dialogs.js';
+import { fmtBytes } from '../lib/format.js';
 import { refreshAll, useAssignments, useClasses, useNotes, useReadings } from '../lib/hooks.js';
 import { MODULES, isOn } from '../lib/modules.js';
 import { useUi } from '../lib/store.js';
@@ -221,6 +222,7 @@ export function ClassFilesTab({ c }: { c: ClassEntity }) {
     if (a && !rows.has(a.id)) rows.set(a.id, { att: a, source });
   };
   if (c.syllabusAttachmentId) add(byId.get(c.syllabusAttachmentId), 'Syllabus');
+  for (const id of c.studyGuideIds ?? []) add(byId.get(id), 'Study guide');
   for (const a of assignments.filter((x) => x.classId === c.id))
     for (const id of a.attachmentIds) add(byId.get(id), `Assignment: ${a.title}`);
   for (const n of notes.filter((x) => x.classId === c.id))
@@ -258,8 +260,8 @@ export function ClassFilesTab({ c }: { c: ClassEntity }) {
     <section className="stack" aria-label="Class files">
       <div className="row">
         <span className="muted">
-          {list.length} {list.length === 1 ? 'file' : 'files'}: the syllabus plus files attached to
-          this class's assignments and notes
+          {list.length} {list.length === 1 ? 'file' : 'files'}: the syllabus, study guides and files
+          attached to this class's assignments and notes
         </span>
         <span className="grow" />
         <button className="btn" onClick={() => pick.current?.click()}>
@@ -299,11 +301,7 @@ export function ClassFilesTab({ c }: { c: ClassEntity }) {
                 <tr key={att.id}>
                   <td>{att.filename}</td>
                   <td className="muted">{source}</td>
-                  <td className="num">
-                    {att.size < 1_000_000
-                      ? `${Math.max(1, Math.round(att.size / 1024))} KB`
-                      : `${(att.size / 1_048_576).toFixed(1)} MB`}
-                  </td>
+                  <td className="num">{fmtBytes(att.size)}</td>
                   <td className="actions">
                     <button className="btn sm" onClick={() => void open(att)}>
                       {/\.pdf$/i.test(att.filename) ? 'View' : 'Download'}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fmtDue, parseScoreInput, pct, scoreText, urgency } from './format.js';
+import { fmtBytes, fmtDue, parseScoreInput, pct, scoreText, urgency } from './format.js';
 
 const now = new Date(2031, 0, 15, 10, 0);
 describe('format helpers', () => {
@@ -36,5 +36,15 @@ describe('format helpers', () => {
     expect(fmtDue('2031-01-15T09:00')).toMatch(/Jan 15, 9:00 AM/);
     expect(fmtDue('2031-01-15/2031-01-16')).toMatch(/→/);
     expect(fmtDue(undefined)).toBe('—');
+  });
+});
+
+describe('fmtBytes', () => {
+  it('uses KB, MB and GB and never shows 0 KB for a real file', () => {
+    expect(fmtBytes(0)).toBe('0 KB');
+    expect(fmtBytes(10)).toBe('1 KB');
+    expect(fmtBytes(1536)).toBe('2 KB');
+    expect(fmtBytes(5_300_000)).toBe('5.1 MB');
+    expect(fmtBytes(3 * 1_073_741_824)).toBe('3.00 GB');
   });
 });

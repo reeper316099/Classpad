@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AssignmentsTable } from '../components/AssignmentsView.js';
 import { ClassFilesTab, ClassNotesTab, ClassReadingsTab } from '../components/ClassTabs.js';
 import { GradesWorkspace } from '../components/GradesWorkspace.js';
+import { ClassSettingsTab, ClassStudyGuidesTab } from '../components/StudyGuides.js';
 import { Icon } from '../components/Icon.js';
 import { Empty, GradePill, PageHead, Sens, classStyle } from '../components/ui.js';
 import { get } from '../lib/api.js';
@@ -133,7 +134,9 @@ const TABS = [
   ['schedule', 'Schedule'],
   ['notes', 'Notes'],
   ['readings', 'Readings'],
+  ['guides', 'Study guides'],
   ['files', 'Files'],
+  ['settings', 'Settings'],
 ] as const;
 
 export function ClassPage() {
@@ -302,7 +305,9 @@ export function ClassPage() {
       )}
       {tab === 'notes' && <ClassNotesTab c={c} />}
       {tab === 'readings' && <ClassReadingsTab c={c} />}
+      {tab === 'guides' && <ClassStudyGuidesTab c={c} />}
       {tab === 'files' && <ClassFilesTab c={c} />}
+      {tab === 'settings' && <ClassSettingsTab c={c} />}
     </>
   );
 }

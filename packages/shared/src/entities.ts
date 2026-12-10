@@ -56,6 +56,7 @@ export const ClassSchema = z.object({
   dates: z.object({ start: IsoSchema, end: IsoSchema }).optional(),
   color: z.string().default('#6366f1'),
   syllabusAttachmentId: z.string().optional(),
+  studyGuideIds: z.array(z.string()).optional(),
   quickNotes: z.string().optional(),
   gradingSchemeId: z.string().default('default'),
   honorsLevel: HonorsLevelSchema.default('regular'),

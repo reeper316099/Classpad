@@ -49,7 +49,7 @@ export async function attachmentBytes(hash: string): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
-const toBase64 = (buf: ArrayBuffer) => {
+export const toBase64 = (buf: ArrayBuffer) => {
   let s = '';
   const bytes = new Uint8Array(buf);
   for (let i = 0; i < bytes.length; i += 0x8000)
@@ -69,4 +69,9 @@ export async function uploadForMarkdown(file: File): Promise<string> {
   return /^image\//.test(rec.mime)
     ? `![${label}](${link})`
     : `[${rec.filename.replace(/[[\]]/g, '')}](${link})`;
+}
+
+/** An attachment's text (study-guide HTML); shown in a sandboxed frame, never run in the app. */
+export async function attachmentText(hash: string): Promise<string> {
+  return new TextDecoder().decode(await attachmentBytes(hash));
 }
