@@ -7,7 +7,7 @@
 - **Study guides:** every class has a new Study guides tab for PDFs and single-file HTML guides. Add several at once, view them in the app, download or remove them. PDFs open in the built-in viewer. HTML guides show as static pages (their scripts and anything fetched from the web are blocked); download one to use it fully in your browser. Files are checked, so a renamed document is refused.
 - **Class settings:** a new Settings tab on each class shows how much space the class uses (syllabus, study guides, assignment files, files in notes, note text) and lists its files, largest first. A file also used by another class is marked "shared" and counted in full for each.
 - Deleting a class now also deletes its study guides, unless something else still uses the same file.
-- `npm run install:mac` builds the app and installs it as `/Applications/Classpad.app`, then removes its build files.
+- `go run ./scripts/install-mac` builds the app and installs it as `/Applications/Classpad.app`, then removes its build files.
 
 ### A new look
 
