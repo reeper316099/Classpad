@@ -4,17 +4,28 @@ How Classpad looks and why, so a change to the interface stays consistent. The r
 "Glow-Up") changed only how things look and feel: no logic, data format, API, storage, route or
 shortcut was touched.
 
-## The direction: "Aurora"
+## The direction: "Slate"
 
-- A calm, quiet interface for long study sessions. Color is used for meaning (class, status,
-  urgency), not decoration.
-- The indigo-to-pink gradient and the sparkle logo are the brand. The gradient appears on the
-  logo and the one **primary** button on a screen, nowhere else.
+A second pass on the look, aimed at a more professional, product-grade feel. The first pass
+("Aurora") had a purple-tinted palette, a glowing gradient button and dark outlines on every control;
+this one removes those.
+
+- A neutral cool-gray palette (`--bg`, `--surface`, `--border` in `tokens.css`) so content and class
+  colors stand out; the accent is used for the one primary action, links, focus and selection.
+- **Solid primary button** with a crisp edge (`--shadow-primary`). The indigo-to-pink gradient is kept
+  for the logo only.
+- **Soft borders on buttons and cards, a firm boundary on fields.** A button is identified by its
+  label, so a light border is enough. A text field or select has no label inside it, so it keeps a
+  3:1 border (`--control-border`), which a test checks; it also gets a soft focus ring.
+- Corners are 6 / 8 / 12 px. Elevation is a hairline plus a faint shadow (`--shadow-xs`, `--shadow-sm`);
+  nothing glows.
+- Small rounded tags instead of pills for badges; lighter table headers and row hover; a quiet
+  sidebar highlight with no side bar.
+- The dashboard is two stacks (numbers on the left, today and lighter cards on the right) instead of
+  one grid with gaps under short cards.
 - Type is Inter, with its optical-size ("display") cut for large headings. Code and formulas use
   JetBrains Mono. Both are bundled (see [THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md)); the
   app loads nothing from the internet.
-- Corners are 6 / 9 / 14 px (small / medium / large). Cards are flat with a hairline border and a
-  very soft shadow.
 
 ## Where things live
 

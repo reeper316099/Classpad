@@ -174,6 +174,7 @@ try {
       await page.keyboard.press('ControlOrMeta+k');
       await shot(page, '16-palette', scheme);
       await page.keyboard.press('Escape');
+      await page.waitForTimeout(400); // let the palette hand the keyboard back
       await page.keyboard.press('a');
       await shot(page, '17-dialog-assignment', scheme);
       await page.keyboard.press('Escape');

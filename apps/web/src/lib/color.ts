@@ -44,7 +44,7 @@ export function classTokens(color: string): Record<string, string> {
   return {
     '--cc': color,
     '--cc-fg-light': ensureContrast(color, tint(color, '#ffffff')),
-    '--cc-fg-dark': ensureContrast(color, tint(color, '#181a2d')),
+    '--cc-fg-dark': ensureContrast(color, tint(color, '#141820')),
   };
 }
 
@@ -61,10 +61,10 @@ export function accentTokens(accent: string): Record<string, string> {
     '--accent': accent,
     '--accent-fill': ensureContrast(accent, '#ffffff', 4.6),
     '--accent-fill-2': ensureContrast(second, '#ffffff', 4.6),
-    '--accent-text-light': readable(accent, '#ffffff', '#efeff6'),
-    '--accent-text-dark': readable(accent, '#181a2d', '#20233a'),
-    '--secondary-text-light': readable(second, '#ffffff', '#efeff6'),
-    '--secondary-text-dark': readable(second, '#181a2d', '#20233a'),
+    '--accent-text-light': readable(accent, '#ffffff', '#f1f3f6'),
+    '--accent-text-dark': readable(accent, '#141820', '#1b202a'),
+    '--secondary-text-light': readable(second, '#ffffff', '#f1f3f6'),
+    '--secondary-text-dark': readable(second, '#141820', '#1b202a'),
   };
 }
 

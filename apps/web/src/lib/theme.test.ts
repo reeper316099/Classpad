@@ -90,7 +90,7 @@ describe('theme contrast', () => {
       const a = accentTokens(hex);
       expect(contrast('#ffffff', a['--accent-fill']!), hex).toBeGreaterThanOrEqual(4.5);
       expect(contrast(a['--accent-text-light']!, '#ffffff'), hex).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(a['--accent-text-dark']!, '#181a2d'), hex).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(a['--accent-text-dark']!, '#141820'), hex).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

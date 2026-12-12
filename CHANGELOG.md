@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### A more professional look
+
+A second pass on the visual design. Nothing about how Classpad works changed. Details are in [docs/DESIGN.md](docs/DESIGN.md).
+
+- **Neutral palette:** the purple-tinted backgrounds are now cool gray, in light and dark, so content and class colors stand out.
+- **Calmer controls:** the main button is a solid accent with a crisp edge instead of a glowing gradient (the gradient stays on the logo); buttons and cards use soft borders; fields keep a firm border and gain a focus ring; badges are small rounded tags.
+- **Cleaner screens:** lighter table headers, a quieter sidebar highlight, tighter headings, and a dashboard laid out in two columns without gaps under short cards.
+
 ### Study guides and class storage
 
 - **Study guides:** every class has a new Study guides tab for PDFs and single-file HTML guides. Add several at once, view them in the app, download or remove them. PDFs open in the built-in viewer. HTML guides show as static pages (their scripts and anything fetched from the web are blocked); download one to use it fully in your browser. Files are checked, so a renamed document is refused.
