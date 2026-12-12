@@ -47,7 +47,7 @@ New in this phase: a breadcrumb in the top bar, and two remembered preferences (
 
 ## Phase 6, third batch: Import & export
 
-| Feature                                                                          | Before    | Now                                                                                              | Checked by                                                    |
-| -------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| Import (all six kinds), Preview, Imported + Undo, Export, Export to a folder, Past imports | one page  | same cards and controls; a **section list** on the left (1000 px and wider) jumps to each card   | `screens.spec.ts` (jump, hidden when narrow); flows: `app.spec.ts`, `m9.spec.ts` |
-| Notes, Planner, Study, optional modules                                          | unchanged | unchanged: each already has its own structure (editor with note list, tabs, timer beside stats) | existing specs                                                |
+| Feature                                                                                    | Before    | Now                                                                                             | Checked by                                                                       |
+| ------------------------------------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Import (all six kinds), Preview, Imported + Undo, Export, Export to a folder, Past imports | one page  | same cards and controls; a **section list** on the left (1000 px and wider) jumps to each card  | `screens.spec.ts` (jump, hidden when narrow); flows: `app.spec.ts`, `m9.spec.ts` |
+| Notes, Planner, Study, optional modules                                                    | unchanged | unchanged: each already has its own structure (editor with note list, tabs, timer beside stats) | existing specs                                                                   |
