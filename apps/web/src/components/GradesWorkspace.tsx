@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
+import { confirmAction } from '../lib/confirm.js';
 import { get, patch, post } from '../lib/api.js';
 import { fixed, num, pct, scoreText } from '../lib/format.js';
 import { letterFor, parseOverride } from '../lib/grade.js';
@@ -276,12 +277,13 @@ function WhatIf({
   const active = Object.keys(parsed.body).length > 0 && r;
   const delta = active ? num(r!.delta) : null;
   const apply = async () => {
-    if (
-      !confirm(
-        `Save these ${Object.keys(parsed.body).length} hypothetical score(s) as real scores?`,
-      )
-    )
-      return;
+    const n = Object.keys(parsed.body).length;
+    const ok = await confirmAction({
+      title: n === 1 ? 'Save this what-if score?' : `Save these ${n} what-if scores?`,
+      message: 'They replace the scores now on those assignments.',
+      confirmLabel: n === 1 ? 'Save score' : 'Save scores',
+    });
+    if (!ok) return;
     for (const [id, p] of Object.entries(parsed.body)) {
       const s = p as { kind: string; percent?: number; earned?: number; possible?: number } | null;
       await patch(`/assignments/${id}`, {

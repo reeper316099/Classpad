@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { confirmAction } from '../lib/confirm.js';
 import { post, patch } from '../lib/api.js';
 import { MODULES } from '../lib/modules.js';
 import { useUi } from '../lib/store.js';
@@ -254,8 +255,15 @@ export function PrivacySettings() {
           <button
             className="btn danger"
             disabled={!current || busy}
-            onClick={() => {
-              if (confirm('Remove the lock and decrypt all data?'))
+            onClick={async () => {
+              const ok = await confirmAction({
+                title: 'Remove the lock?',
+                message:
+                  'All data is decrypted and stored as readable files on this computer. You can turn the lock on again later.',
+                confirmLabel: 'Remove lock',
+                destructive: true,
+              });
+              if (ok)
                 void run(
                   () => post<LockStatus>('/lock/disable', { passphrase: current }),
                   'Lock removed',

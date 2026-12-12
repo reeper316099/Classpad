@@ -2,14 +2,21 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Suspense, lazy, useState } from 'react';
 import { Icon } from '../components/Icon.js';
 import { ClassChip, PageHead, Skeleton } from '../components/ui.js';
-import { del, post } from '../lib/api.js';
+import { post } from '../lib/api.js';
 import { addDays, fmtDuration, toIso } from '../lib/dates.js';
 import { fmtTime } from '../lib/format.js';
-import { refreshAll, useAssignments, useClasses, useTasks } from '../lib/hooks.js';
+import {
+  refreshAll,
+  useAssignments,
+  useClasses,
+  useDeleteWithUndo,
+  useTasks,
+} from '../lib/hooks.js';
 import { useActiveTimer, useStats, useStudySessions } from '../lib/planner.js';
 import { fmtClock } from '../lib/pomodoro.js';
 import { usePomodoro } from '../lib/usePomodoro.js';
 import { useUi } from '../lib/store.js';
+import type { StudySession } from '../lib/types.js';
 
 const StudyCharts = lazy(() =>
   import('../components/StudyCharts.js').then((m) => ({ default: m.StudyCharts })),
@@ -18,6 +25,7 @@ const StudyCharts = lazy(() =>
 export function StudyPage() {
   const p = usePomodoro();
   const qc = useQueryClient();
+  const removeSession = useDeleteWithUndo<StudySession>('study-sessions', () => 'study session');
   const { data: classes = [] } = useClasses();
   const { data: tasks = [] } = useTasks();
   const { data: assignments = [] } = useAssignments();
@@ -306,10 +314,7 @@ export function StudyPage() {
                           <button
                             className="btn ghost icon sm"
                             aria-label="Delete session"
-                            onClick={async () => {
-                              await del(`/study-sessions/${s.id}`);
-                              await refreshAll(qc);
-                            }}
+                            onClick={() => void removeSession(s)}
                           >
                             <Icon name="trash" size={14} />
                           </button>

@@ -4,7 +4,8 @@ import type { Assignment, ClassEntity, Note, Page, Reading, Semester, Task } fro
 import { useUi } from './store.js';
 import { friendlyError } from './messages.js';
 
-export type Collection = 'semesters' | 'classes' | 'assignments' | 'tasks' | 'readings' | 'notes';
+export type Collection =
+  'semesters' | 'classes' | 'assignments' | 'tasks' | 'readings' | 'notes' | 'study-sessions';
 
 /** Everything is local, so any change just refetches what's on screen. */
 export const refreshAll = (qc: QueryClient) => qc.invalidateQueries();
@@ -33,6 +34,15 @@ export function useSaveMutation<T extends { id: string }>(collection: Collection
   });
 }
 
+/** What goes back to the server on undo: the item without the fields the server assigns. */
+export function restorePayload(item: { id: string }): Record<string, unknown> {
+  const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = item as Record<string, unknown>;
+  void _id;
+  void _c;
+  void _u;
+  return rest;
+}
+
 /** Delete with an undo toast that re-creates the item from a snapshot. */
 export function useDeleteWithUndo<T extends { id: string }>(
   collection: Collection,
@@ -47,15 +57,7 @@ export function useDeleteWithUndo<T extends { id: string }>(
       return;
     }
     await refreshAll(qc);
-    const {
-      id: _id,
-      createdAt: _c,
-      updatedAt: _u,
-      ...rest
-    } = item as unknown as Record<string, unknown>;
-    void _id;
-    void _c;
-    void _u;
+    const rest = restorePayload(item);
     useUi.getState().toast(`Deleted ${label(item)}`, {
       actionLabel: 'Undo',
       onAction: async () => {

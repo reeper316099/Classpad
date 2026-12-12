@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon.js';
 import { Empty, Skeleton } from './ui.js';
+import { confirmAction } from '../lib/confirm.js';
 import { del, get, post } from '../lib/api.js';
 import { attachmentBlobUrl, attachmentText, toBase64 } from '../lib/attachments.js';
 import { fmtBytes } from '../lib/format.js';
@@ -90,12 +91,13 @@ export function ClassStudyGuidesTab({ c }: { c: ClassEntity }) {
     onError: (e: Error) => toast(e.message),
   });
   const remove = async (a: Attachment) => {
-    if (
-      !confirm(
-        `Delete "${a.filename}"? The file is deleted from Classpad and cannot be brought back.`,
-      )
-    )
-      return;
+    const ok = await confirmAction({
+      title: `Delete “${a.filename}”?`,
+      message: 'The file is deleted from Classpad and cannot be brought back.',
+      confirmLabel: 'Delete study guide',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await del(`/classes/${c.id}/study-guides/${a.id}`);
       if (view?.id === a.id) setView(null);

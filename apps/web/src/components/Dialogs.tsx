@@ -1,5 +1,6 @@
 import { useState, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { confirmAction } from '../lib/confirm.js';
 import { del } from '../lib/api.js';
 import { CLASS_COLORS } from '../lib/color.js';
 import { useDialogs } from '../lib/dialogs.js';
@@ -465,11 +466,14 @@ function ClassDialog() {
     }
   };
   const remove = async () => {
-    if (
-      !existing ||
-      !confirm(`Delete "${existing.name}" and all of its assignments? A backup is taken first.`)
-    )
-      return;
+    if (!existing) return;
+    const ok = await confirmAction({
+      title: `Delete “${existing.name}”?`,
+      message: 'Its assignments are deleted with it. A backup is taken first.',
+      confirmLabel: 'Delete class',
+      destructive: true,
+    });
+    if (!ok) return;
     await del(`/classes/${existing.id}`);
     await refreshAll(qc);
     useUi.getState().toast(`Deleted ${existing.name}`);

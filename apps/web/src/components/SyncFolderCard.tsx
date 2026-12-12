@@ -1,3 +1,4 @@
+import { confirmAction } from '../lib/confirm.js';
 import { getPref, setPref } from '../lib/prefs.js';
 import { useState } from 'react';
 import { ApiError, post } from '../lib/api.js';
@@ -45,7 +46,12 @@ export function SyncFolderCard() {
       toast(`Exported ${r.files} files`);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'NEEDS_ACK') {
-        if (confirm(`${e.message}\n\nExport anyway?`)) return void (await run(true));
+        const ok = await confirmAction({
+          title: 'Export without encryption?',
+          message: e.message,
+          confirmLabel: 'Export anyway',
+        });
+        if (ok) return void (await run(true));
       } else setErr(friendlyError(e));
     } finally {
       setBusy(false);

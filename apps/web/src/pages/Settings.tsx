@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Icon } from '../components/Icon.js';
 import { ModulesSettings, PrivacySettings } from '../components/PrivacySettings.js';
 import { PageHead } from '../components/ui.js';
+import { confirmAction } from '../lib/confirm.js';
 import { del, get } from '../lib/api.js';
 import { ACCENTS } from '../lib/color.js';
 import { refreshAll } from '../lib/hooks.js';
@@ -254,7 +255,13 @@ export function SettingsPage() {
             <button
               className="btn danger sm"
               onClick={async () => {
-                if (!confirm('Delete the demo data? Your own data is not touched.')) return;
+                const ok = await confirmAction({
+                  title: 'Delete the demo data?',
+                  message: 'Your own classes, assignments and notes are not touched.',
+                  confirmLabel: 'Delete demo data',
+                  destructive: true,
+                });
+                if (!ok) return;
                 await del('/demo');
                 await refreshAll(qc);
                 ui.toast('Demo data deleted');

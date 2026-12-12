@@ -4,6 +4,7 @@ import { Navigate } from 'react-router-dom';
 import { Icon } from '../components/Icon.js';
 import { Markdown } from '../components/Markdown.js';
 import { Dialog, Empty, Field, PageHead, Skeleton } from '../components/ui.js';
+import { confirmAction } from '../lib/confirm.js';
 import { del, get, patch, post } from '../lib/api.js';
 import { todayIso } from '../lib/format.js';
 import { refreshAll } from '../lib/hooks.js';
@@ -180,7 +181,14 @@ function EntryDialog({
     }
   };
   const remove = async () => {
-    if (!entry || !confirm('Delete this journal entry?')) return;
+    if (!entry) return;
+    const ok = await confirmAction({
+      title: 'Delete this journal entry?',
+      message: 'The entry is deleted. You can undo it for a few seconds afterward.',
+      confirmLabel: 'Delete entry',
+      destructive: true,
+    });
+    if (!ok) return;
     const { id: _i, ...rest } = entry;
     void _i;
     await del(`/journal/${entry.id}`);
