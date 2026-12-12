@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
 import { appVersion } from '../components/About.js';
 import { Icon } from '../components/Icon.js';
 import { ModulesSettings, PrivacySettings } from '../components/PrivacySettings.js';
+import { Sec, SectionLayout } from '../components/SectionNav.js';
 import { PageHead } from '../components/ui.js';
 import { confirmAction } from '../lib/confirm.js';
 import { del, get } from '../lib/api.js';
@@ -42,17 +42,7 @@ const SECTIONS: [string, string][] = [
   ['about', 'About'],
 ];
 
-/** One settings section; the id lets the section list on the left jump to it. */
-function Sec({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <div id={`set-${id}`} className="set-sec">
-      {children}
-    </div>
-  );
-}
-
 export function SettingsPage() {
-  const [current, setCurrent] = useState('appearance');
   const ui = useUi();
   const qc = useQueryClient();
   const { data: about } = useQuery({
@@ -66,23 +56,8 @@ export function SettingsPage() {
   return (
     <>
       <PageHead title="Settings" />
-      <div className="settings-layout">
-        <nav className="settings-nav" aria-label="Settings sections">
-          {SECTIONS.map(([id, label]) => (
-            <button
-              key={id}
-              aria-current={current === id ? 'true' : undefined}
-              onClick={() => {
-                setCurrent(id);
-                document.getElementById(`set-${id}`)?.scrollIntoView({ block: 'start' });
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="settings-body">
-          <Sec id="appearance">
+      <SectionLayout label="Settings sections" items={SECTIONS}>
+      <Sec id="appearance">
             <section className="card stack">
               <div className="card-title">
                 <h2>Appearance</h2>
@@ -379,8 +354,7 @@ export function SettingsPage() {
               </div>
             </section>
           </Sec>
-        </div>
-      </div>
+      </SectionLayout>
     </>
   );
 }

@@ -140,3 +140,18 @@ test('grades: classes are chips and switching one changes the workspace', async 
   await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/#\/grades\/.+/);
 });
+
+test('import & export: the section list jumps between Import, Export and the folder export', async () => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => (location.hash = '#/import'));
+  const nav = page.getByRole('navigation', { name: 'Import and export sections' });
+  await expect(nav.getByRole('button', { name: 'Import a file', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Import', exact: true })).toBeVisible();
+  await nav.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Export', exact: true })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Export to a folder' })).toBeAttached();
+  await page.setViewportSize({ width: 800, height: 800 });
+  await expect(nav).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Export', exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+});

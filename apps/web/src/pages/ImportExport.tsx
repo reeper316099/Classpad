@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Icon } from '../components/Icon.js';
 import { SyncFolderCard } from '../components/SyncFolderCard.js';
+import { Sec, SectionLayout } from '../components/SectionNav.js';
 import { PageHead } from '../components/ui.js';
 import { download, get, openInTab, post, postBinary } from '../lib/api.js';
 import { refreshAll } from '../lib/hooks.js';
@@ -140,365 +141,389 @@ export function ImportExportPage() {
         title="Import & export"
         sub="Nothing is written until you review the preview. Every import can be undone."
       />
-      <section className="card stack">
-        <h2>Import</h2>
-        <div className="row">
-          <select
-            className="select"
-            style={{ width: 'auto' }}
-            aria-label="What to import"
-            value={kind}
-            onChange={(e) => {
-              setKind(e.target.value as Kind);
-              setSum(null);
-            }}
-          >
-            {KINDS.map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
-          {kind === 'csv' && (
-            <select
-              className="select"
-              style={{ width: 'auto' }}
-              aria-label="Collection"
-              value={collection}
-              onChange={(e) => setCollection(e.target.value)}
-            >
-              {COLLECTIONS.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          )}
-          {kind === 'csv' && (
-            <button
-              className="btn sm"
-              onClick={() =>
-                download(`/import/templates/${collection}`, `${collection}-template.csv`)
-              }
-            >
-              Download template
-            </button>
-          )}
-          {kind === 'gradebook' && (
-            <>
+      <SectionLayout
+        label="Import and export sections"
+        items={[
+          ['import', 'Import a file'],
+          ...(sum ? ([['preview', 'Preview']] as [string, string][]) : []),
+          ...(done ? ([['imported', 'Imported']] as [string, string][]) : []),
+          ['export', 'Export'],
+          ['sync', 'Export to a folder'],
+          ...(hist.length > 0 ? ([['past', 'Past imports']] as [string, string][]) : []),
+        ]}
+      >
+        <Sec id="import">
+          <section className="card stack">
+            <h2>Import</h2>
+            <div className="row">
               <select
                 className="select"
                 style={{ width: 'auto' }}
-                aria-label="Gradebook format"
-                value={pluginId}
-                onChange={(e) => setPluginId(e.target.value)}
+                aria-label="What to import"
+                value={kind}
+                onChange={(e) => {
+                  setKind(e.target.value as Kind);
+                  setSum(null);
+                }}
               >
-                {[...(plugins?.builtin ?? []), ...(plugins?.user ?? [])].map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
+                {KINDS.map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
                   </option>
                 ))}
               </select>
-              <input
-                className="input"
-                style={{ width: 220 }}
-                list="class-names"
-                aria-label="Class for these assignments"
-                placeholder="Class (if the file has none)"
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-              />
-              <datalist id="class-names">
-                {classNames.map((n) => (
-                  <option key={n} value={n} />
-                ))}
-              </datalist>
-            </>
-          )}
-          {kind === 'ics' && (
-            <select
-              className="select"
-              style={{ width: 'auto' }}
-              aria-label="Import events as"
-              value={csvAs}
-              onChange={(e) => setIcsAs(e.target.value as 'tasks' | 'assignments')}
-            >
-              <option value="tasks">Events as tasks</option>
-              <option value="assignments">Events as assignments</option>
-            </select>
-          )}
-          {kind === 'gradebook' && !!plugins?.errors.length && (
-            <span className="badge warning" role="status">
-              {plugins.errors.length} plugin file(s) in <span className="mono">plugins/</span> could
-              not be used: {plugins.errors[0]!.file}: {plugins.errors[0]!.message}
-            </span>
-          )}
-          <input
-            ref={file}
-            type="file"
-            hidden
-            accept={KINDS.find(([k]) => k === kind)![2]}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void preview(f);
-              e.target.value = '';
-            }}
-          />
-          <button className="btn primary" disabled={busy} onClick={() => file.current?.click()}>
-            <Icon name="import" size={16} /> Choose file…
-          </button>
-        </div>
-        {kind === 'notion' && (
-          <p className="muted small">
-            In Notion: Settings → Export → Markdown & CSV (include subpages). Choose the .zip here.
-            The file is read on this computer and never uploaded.
-          </p>
-        )}
-      </section>
-
-      {sum && (
-        <section className="card stack" aria-live="polite">
-          <h2>Preview</h2>
-          <div className="row" style={{ gap: 20 }}>
-            {Object.entries(sum.counts)
-              .filter(([, n]) => n > 0)
-              .map(([k, n]) => (
-                <div key={k}>
-                  <div className="grade-big" style={{ fontSize: '1.6rem' }}>
-                    {n}
-                  </div>
-                  <div className="muted small">{k}</div>
-                </div>
-              ))}
-          </div>
-          {sum.validation.length > 0 && (
-            <div className="stack tight">
-              <h3>Grade check</h3>
-              <p className="muted small">
-                Classpad recomputed each class grade and compared it to the exported value.
-              </p>
-              {bad.length === 0 ? (
-                <div className="badge success" style={{ alignSelf: 'flex-start' }}>
-                  All {sum.validation.length} classes match (or have no graded work yet)
-                </div>
-              ) : (
-                <div
-                  className="table-wrap"
-                  tabIndex={0}
-                  role="region"
-                  aria-label="Table, scrollable"
+              {kind === 'csv' && (
+                <select
+                  className="select"
+                  style={{ width: 'auto' }}
+                  aria-label="Collection"
+                  value={collection}
+                  onChange={(e) => setCollection(e.target.value)}
                 >
-                  <table className="t">
-                    <thead>
-                      <tr>
-                        <th>Class</th>
-                        <th>Exported</th>
-                        <th>Recomputed</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bad.map((v) => (
-                        <tr key={v.className}>
-                          <td>{v.className}</td>
-                          <td>{v.exported}</td>
-                          <td>{v.recomputed}</td>
-                          <td>
-                            <span className="badge danger">
-                              {v.status}
-                              {v.diff ? ` (off by ${Number(v.diff).toFixed(2)})` : ''}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                  {COLLECTIONS.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
               )}
-            </div>
-          )}
-          {grouped.length > 0 && (
-            <details>
-              <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
-                {sum.warnings.length} things to know
-              </summary>
-              <div className="stack tight" style={{ marginTop: 8 }}>
-                {grouped.map(([code, msgs]) => (
-                  <div key={code}>
-                    <span className="badge warning">{code}</span>
-                    <ul style={{ margin: '4px 0', paddingLeft: 20 }}>
-                      {msgs.slice(0, 8).map((m, i) => (
-                        <li key={i} className="small">
-                          {m}
-                        </li>
-                      ))}
-                      {msgs.length > 8 && (
-                        <li className="small muted">…and {msgs.length - 8} more</li>
-                      )}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </details>
-          )}
-          {sum.skipped.length > 0 && (
-            <div className="muted small">
-              Not imported: {sum.skipped.map((s) => `${s.kind} (${s.count})`).join(', ')}.{' '}
-              {sum.skipped[0]!.reason}.
-            </div>
-          )}
-          <div className="row">
-            <select
-              className="select"
-              style={{ width: 'auto' }}
-              aria-label="If something already exists"
-              value={strategy}
-              onChange={(e) => setStrategy(e.target.value)}
-            >
-              {STRATEGIES.map(([k, l]) => (
-                <option key={k} value={k}>
-                  {l}
-                </option>
-              ))}
-            </select>
-            <span className="grow" />
-            <button className="btn" onClick={() => setSum(null)}>
-              Cancel
-            </button>
-            <button className="btn primary" disabled={busy} onClick={commit}>
-              Import
-            </button>
-          </div>
-        </section>
-      )}
-
-      {done && (
-        <section className="card stack">
-          <h2>Imported</h2>
-          <div className="row">
-            {Object.entries(done.created)
-              .filter(([, n]) => n > 0)
-              .map(([k, n]) => (
-                <span key={k} className="badge success">
-                  {n} {k} added
-                </span>
-              ))}
-            {Object.entries(done.updated)
-              .filter(([, n]) => n > 0)
-              .map(([k, n]) => (
-                <span key={k} className="badge accent">
-                  {n} {k} updated
-                </span>
-              ))}
-            {done.attachments > 0 && <span className="badge">{done.attachments} files</span>}
-            {done.templates > 0 && <span className="badge">{done.templates} templates</span>}
-          </div>
-          {done.warnings.length > 0 && (
-            <details>
-              <summary style={{ cursor: 'pointer' }}>{done.warnings.length} notes</summary>
-              <ul>
-                {done.warnings.slice(0, 20).map((w, i) => (
-                  <li key={i} className="small">
-                    {w}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          <div className="row">
-            <button className="btn" onClick={() => undo(done.importId)}>
-              <Icon name="undo" size={16} /> Undo this import
-            </button>
-          </div>
-        </section>
-      )}
-
-      <section className="card stack">
-        <h2>Export</h2>
-        <div className="stack tight">
-          <h3 className="small muted">Back up</h3>
-          <div className="row">
-            <button
-              className="btn sm"
-              onClick={() => download('/export/json', 'classpad-backup.json')}
-            >
-              Full backup (.json)
-            </button>
-            <button
-              className="btn sm"
-              onClick={() => download('/export/markdown', 'classpad-notes.zip')}
-            >
-              Notes as Markdown (.zip)
-            </button>
-          </div>
-        </div>
-        <div className="stack tight">
-          <h3 className="small muted">Calendar</h3>
-          <div className="row">
-            <button
-              className="btn sm"
-              onClick={() => download('/export/ics?kind=deadlines', 'deadlines.ics')}
-            >
-              Deadlines (.ics)
-            </button>
-            <button
-              className="btn sm"
-              onClick={() => download('/export/ics?kind=timetable', 'timetable.ics')}
-            >
-              Timetable (.ics)
-            </button>
-          </div>
-        </div>
-        <div className="stack tight">
-          <h3 className="small muted">Grades</h3>
-          <div className="row">
-            <button
-              className="btn sm"
-              onClick={() => download('/export/gradebook', 'gradebook.csv')}
-            >
-              Gradebook (.csv)
-            </button>
-            <button className="btn sm" onClick={() => openInTab('/export/report')}>
-              Printable grade report
-            </button>
-          </div>
-        </div>
-        <div className="stack tight">
-          <h3 className="small muted">Spreadsheets, one file per kind of data</h3>
-          <div className="row">
-            {COLLECTIONS.map((c) => (
-              <button
-                key={c}
-                className="btn sm"
-                onClick={() => download(`/export/csv/${c}`, `${c}.csv`)}
-              >
-                {c}.csv
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <SyncFolderCard />
-
-      {hist.length > 0 && (
-        <section className="card stack tight">
-          <h2>Past imports</h2>
-          {hist.map((h) => (
-            <div className="row" key={h.id}>
-              <span>{new Date(h.at).toLocaleString()}</span>
-              <span className="badge">{h.source}</span>
-              <span className="muted small">{h.strategy}</span>
-              <span className="grow" />
-              {h.undoneAt ? (
-                <span className="muted small">undone</span>
-              ) : (
-                <button className="btn sm" disabled={busy} onClick={() => undo(h.id)}>
-                  Undo
+              {kind === 'csv' && (
+                <button
+                  className="btn sm"
+                  onClick={() =>
+                    download(`/import/templates/${collection}`, `${collection}-template.csv`)
+                  }
+                >
+                  Download template
                 </button>
               )}
+              {kind === 'gradebook' && (
+                <>
+                  <select
+                    className="select"
+                    style={{ width: 'auto' }}
+                    aria-label="Gradebook format"
+                    value={pluginId}
+                    onChange={(e) => setPluginId(e.target.value)}
+                  >
+                    {[...(plugins?.builtin ?? []), ...(plugins?.user ?? [])].map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="input"
+                    style={{ width: 220 }}
+                    list="class-names"
+                    aria-label="Class for these assignments"
+                    placeholder="Class (if the file has none)"
+                    value={className}
+                    onChange={(e) => setClassName(e.target.value)}
+                  />
+                  <datalist id="class-names">
+                    {classNames.map((n) => (
+                      <option key={n} value={n} />
+                    ))}
+                  </datalist>
+                </>
+              )}
+              {kind === 'ics' && (
+                <select
+                  className="select"
+                  style={{ width: 'auto' }}
+                  aria-label="Import events as"
+                  value={csvAs}
+                  onChange={(e) => setIcsAs(e.target.value as 'tasks' | 'assignments')}
+                >
+                  <option value="tasks">Events as tasks</option>
+                  <option value="assignments">Events as assignments</option>
+                </select>
+              )}
+              {kind === 'gradebook' && !!plugins?.errors.length && (
+                <span className="badge warning" role="status">
+                  {plugins.errors.length} plugin file(s) in <span className="mono">plugins/</span>{' '}
+                  could not be used: {plugins.errors[0]!.file}: {plugins.errors[0]!.message}
+                </span>
+              )}
+              <input
+                ref={file}
+                type="file"
+                hidden
+                accept={KINDS.find(([k]) => k === kind)![2]}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void preview(f);
+                  e.target.value = '';
+                }}
+              />
+              <button className="btn primary" disabled={busy} onClick={() => file.current?.click()}>
+                <Icon name="import" size={16} /> Choose file…
+              </button>
             </div>
-          ))}
-        </section>
-      )}
+            {kind === 'notion' && (
+              <p className="muted small">
+                In Notion: Settings → Export → Markdown & CSV (include subpages). Choose the .zip
+                here. The file is read on this computer and never uploaded.
+              </p>
+            )}
+          </section>
+        </Sec>
+
+        {sum && (
+          <Sec id="preview">
+            <section className="card stack" aria-live="polite">
+              <h2>Preview</h2>
+              <div className="row" style={{ gap: 20 }}>
+                {Object.entries(sum.counts)
+                  .filter(([, n]) => n > 0)
+                  .map(([k, n]) => (
+                    <div key={k}>
+                      <div className="grade-big" style={{ fontSize: '1.6rem' }}>
+                        {n}
+                      </div>
+                      <div className="muted small">{k}</div>
+                    </div>
+                  ))}
+              </div>
+              {sum.validation.length > 0 && (
+                <div className="stack tight">
+                  <h3>Grade check</h3>
+                  <p className="muted small">
+                    Classpad recomputed each class grade and compared it to the exported value.
+                  </p>
+                  {bad.length === 0 ? (
+                    <div className="badge success" style={{ alignSelf: 'flex-start' }}>
+                      All {sum.validation.length} classes match (or have no graded work yet)
+                    </div>
+                  ) : (
+                    <div
+                      className="table-wrap"
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Table, scrollable"
+                    >
+                      <table className="t">
+                        <thead>
+                          <tr>
+                            <th>Class</th>
+                            <th>Exported</th>
+                            <th>Recomputed</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bad.map((v) => (
+                            <tr key={v.className}>
+                              <td>{v.className}</td>
+                              <td>{v.exported}</td>
+                              <td>{v.recomputed}</td>
+                              <td>
+                                <span className="badge danger">
+                                  {v.status}
+                                  {v.diff ? ` (off by ${Number(v.diff).toFixed(2)})` : ''}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+              {grouped.length > 0 && (
+                <details>
+                  <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+                    {sum.warnings.length} things to know
+                  </summary>
+                  <div className="stack tight" style={{ marginTop: 8 }}>
+                    {grouped.map(([code, msgs]) => (
+                      <div key={code}>
+                        <span className="badge warning">{code}</span>
+                        <ul style={{ margin: '4px 0', paddingLeft: 20 }}>
+                          {msgs.slice(0, 8).map((m, i) => (
+                            <li key={i} className="small">
+                              {m}
+                            </li>
+                          ))}
+                          {msgs.length > 8 && (
+                            <li className="small muted">…and {msgs.length - 8} more</li>
+                          )}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+              {sum.skipped.length > 0 && (
+                <div className="muted small">
+                  Not imported: {sum.skipped.map((s) => `${s.kind} (${s.count})`).join(', ')}.{' '}
+                  {sum.skipped[0]!.reason}.
+                </div>
+              )}
+              <div className="row">
+                <select
+                  className="select"
+                  style={{ width: 'auto' }}
+                  aria-label="If something already exists"
+                  value={strategy}
+                  onChange={(e) => setStrategy(e.target.value)}
+                >
+                  {STRATEGIES.map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+                <span className="grow" />
+                <button className="btn" onClick={() => setSum(null)}>
+                  Cancel
+                </button>
+                <button className="btn primary" disabled={busy} onClick={commit}>
+                  Import
+                </button>
+              </div>
+            </section>
+          </Sec>
+        )}
+
+        {done && (
+          <Sec id="imported">
+            <section className="card stack">
+              <h2>Imported</h2>
+              <div className="row">
+                {Object.entries(done.created)
+                  .filter(([, n]) => n > 0)
+                  .map(([k, n]) => (
+                    <span key={k} className="badge success">
+                      {n} {k} added
+                    </span>
+                  ))}
+                {Object.entries(done.updated)
+                  .filter(([, n]) => n > 0)
+                  .map(([k, n]) => (
+                    <span key={k} className="badge accent">
+                      {n} {k} updated
+                    </span>
+                  ))}
+                {done.attachments > 0 && <span className="badge">{done.attachments} files</span>}
+                {done.templates > 0 && <span className="badge">{done.templates} templates</span>}
+              </div>
+              {done.warnings.length > 0 && (
+                <details>
+                  <summary style={{ cursor: 'pointer' }}>{done.warnings.length} notes</summary>
+                  <ul>
+                    {done.warnings.slice(0, 20).map((w, i) => (
+                      <li key={i} className="small">
+                        {w}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              <div className="row">
+                <button className="btn" onClick={() => undo(done.importId)}>
+                  <Icon name="undo" size={16} /> Undo this import
+                </button>
+              </div>
+            </section>
+          </Sec>
+        )}
+
+        <Sec id="export">
+          <section className="card stack">
+            <h2>Export</h2>
+            <div className="stack tight">
+              <h3 className="small muted">Back up</h3>
+              <div className="row">
+                <button
+                  className="btn sm"
+                  onClick={() => download('/export/json', 'classpad-backup.json')}
+                >
+                  Full backup (.json)
+                </button>
+                <button
+                  className="btn sm"
+                  onClick={() => download('/export/markdown', 'classpad-notes.zip')}
+                >
+                  Notes as Markdown (.zip)
+                </button>
+              </div>
+            </div>
+            <div className="stack tight">
+              <h3 className="small muted">Calendar</h3>
+              <div className="row">
+                <button
+                  className="btn sm"
+                  onClick={() => download('/export/ics?kind=deadlines', 'deadlines.ics')}
+                >
+                  Deadlines (.ics)
+                </button>
+                <button
+                  className="btn sm"
+                  onClick={() => download('/export/ics?kind=timetable', 'timetable.ics')}
+                >
+                  Timetable (.ics)
+                </button>
+              </div>
+            </div>
+            <div className="stack tight">
+              <h3 className="small muted">Grades</h3>
+              <div className="row">
+                <button
+                  className="btn sm"
+                  onClick={() => download('/export/gradebook', 'gradebook.csv')}
+                >
+                  Gradebook (.csv)
+                </button>
+                <button className="btn sm" onClick={() => openInTab('/export/report')}>
+                  Printable grade report
+                </button>
+              </div>
+            </div>
+            <div className="stack tight">
+              <h3 className="small muted">Spreadsheets, one file per kind of data</h3>
+              <div className="row">
+                {COLLECTIONS.map((c) => (
+                  <button
+                    key={c}
+                    className="btn sm"
+                    onClick={() => download(`/export/csv/${c}`, `${c}.csv`)}
+                  >
+                    {c}.csv
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        </Sec>
+
+        <Sec id="sync">
+          <SyncFolderCard />
+        </Sec>
+
+        {hist.length > 0 && (
+          <Sec id="past">
+            <section className="card stack tight">
+              <h2>Past imports</h2>
+              {hist.map((h) => (
+                <div className="row" key={h.id}>
+                  <span>{new Date(h.at).toLocaleString()}</span>
+                  <span className="badge">{h.source}</span>
+                  <span className="muted small">{h.strategy}</span>
+                  <span className="grow" />
+                  {h.undoneAt ? (
+                    <span className="muted small">undone</span>
+                  ) : (
+                    <button className="btn sm" disabled={busy} onClick={() => undo(h.id)}>
+                      Undo
+                    </button>
+                  )}
+                </div>
+              ))}
+            </section>
+          </Sec>
+        )}
+      </SectionLayout>
     </>
   );
 }
