@@ -17,6 +17,7 @@ A pass over the whole app for consistency, wording and what happens when things 
 - **Consistent wording and dates.** Delete is for data that is destroyed, Remove for taking something out of a place. "New" opens a dialog, "Add" puts something into something. One date format everywhere. "GPA level: AP", not "Ap".
 - **Calmer screens.** Welcome suggests one first step. Import and export buttons are grouped by purpose. No "People 0" card above an empty contacts list. Top-bar controls line up.
 - **Long names no longer break layouts** (semester pickers, titles, table cells).
+- **You are told when Classpad repairs your data.** If a data file is damaged (a crash while saving, a bad sync, a bad hand edit), Classpad already restored it from a backup or set it aside. Now a banner says which file, what happened, that changes after the backup are not in it, and where the damaged copy is kept. It stays until you dismiss it. The log records that a repair happened, never the file's name.
 - **Tested:** every screen opens empty without errors, at 200% zoom, with very long names, and when a request fails. Any console error in the keyboard walkthrough now fails the test.
 - **Fixed:** the licenses file left out KaTeX (the math library).
 

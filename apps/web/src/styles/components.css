@@ -983,6 +983,31 @@ dialog.dlg[open] {
   flex: none;
 }
 /* an error where content would be: same shape as an empty state, with a red icon */
+/* a repair that touched the user's data: persistent, with an icon and a colored edge (never color alone) */
+.notice-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: var(--space-4) var(--space-5) 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--warning);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+.notice-banner > svg {
+  color: var(--warning);
+  flex: none;
+  margin-top: 2px;
+}
+.notice-banner h2 {
+  font-size: var(--text-md);
+}
+.notice-banner ul {
+  margin: 0;
+  padding-left: 18px;
+}
 .crash-page {
   min-height: 100vh;
   display: grid;

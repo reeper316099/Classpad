@@ -22,6 +22,7 @@ import {
   classStyle,
   ClassChip,
 } from '../components/ui.js';
+import { RepairNoticesView } from '../components/RepairNotices.js';
 import { confirmAction } from '../lib/confirm.js';
 import { Icon } from '../components/Icon.js';
 import { ACCENTS, CLASS_COLORS } from '../lib/color.js';
@@ -369,6 +370,23 @@ export default function ComponentGallery() {
           </Cell>
           <Cell label="skeleton rows (a list or table while loading)">
             <SkeletonRows rows={3} />
+          </Cell>
+          <Cell label="repair notice (a damaged file was restored)">
+            <RepairNoticesView
+              items={[
+                {
+                  id: 'n1',
+                  kind: 'restored',
+                  file: 'data/semesters.json',
+                  message:
+                    '“semesters.json” was damaged, so Classpad restored it from its newest backup. Changes made after that backup are not in it.',
+                  where: 'quarantine/2026-12-12T03-18-42-data__semesters.json',
+                  at: '2026-12-12T03:18:42Z',
+                },
+              ]}
+              onDismiss={() => undefined}
+              onShowFolder={() => undefined}
+            />
           </Cell>
           <Cell label="error state">
             <ErrorState

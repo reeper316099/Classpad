@@ -65,6 +65,7 @@ Every shared component is in `components/ui.tsx` (and `Menu.tsx`, `Icon.tsx`). T
 - `ErrorState`: what happened, "Try again", "Copy details". `ErrorBoundary` shows it when a screen crashes.
 - `IconButton`: one label is both the accessible name and the tooltip.
 - `SkeletonRows`: loading rows the height of real ones.
+- `RepairNotices`: a persistent banner when Classpad repaired or refused something in the user's data.
 - Toasts have a kind (`info`, `success`, `error`); the last two get an icon and a colored edge, never color alone.
 
 ## Copy
@@ -152,19 +153,17 @@ supports has not been checked, and none of the three web views has been run on i
 - Out-of-month days in the calendar are still faded with opacity (the one remaining faded-text case).
 - The planner's week view clips the time on narrow event blocks.
 - Dates inside the note editor use the system date picker, so they follow the computer's locale.
-- A damaged data file is restored from a backup or set aside, but the user is not told (ledger P-18).
 
 ## What I'd do next
 
 1. Run the app on Windows (WebView2) and Linux (WebKitGTK) and fix whatever differs. Nothing here has
    been seen on either.
-2. Tell the user when a data file was restored or set aside (P-18). It needs a yes, since it adds behavior.
-3. Measure real frame rate and startup on a slow machine.
-4. Larger checkboxes, or a larger label hit area that makes the 16 px box moot.
-5. A status icon (not just text) in the assignments table, so status is scannable at a glance.
-6. Re-flow the planner's narrow event blocks (title first, time on hover or when there is room).
-7. Make undo faithful: restoring a deleted assignment gives it a new id, so notes that linked to it lose
+2. Measure real frame rate and startup on a slow machine.
+3. Larger checkboxes, or a larger label hit area that makes the 16 px box moot.
+4. A status icon (not just text) in the assignments table, so status is scannable at a glance.
+5. Re-flow the planner's narrow event blocks (title first, time on hover or when there is room).
+6. Make undo faithful: restoring a deleted assignment gives it a new id, so notes that linked to it lose
    the link. The server would have to accept an id on create.
-8. The mockup ideas I left out because they add content, not style: a "this week" panel on the
+7. The mockup ideas I left out because they add content, not style: a "this week" panel on the
    dashboard, "week 10 of 17" in the term header, trend numbers on the grade cards, a grade cutoff
    bar, and reorderable dashboard cards.

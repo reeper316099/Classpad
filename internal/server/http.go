@@ -117,6 +117,7 @@ func NewApp(o AppOptions) (*App, error) {
 	}
 	a := &App{Ctx: ctx, Token: token, Lock: NewLockService(ctx, privacy), opts: o, closing: make(chan struct{})}
 	a.flog = &fileLog{dir: o.DataDir}
+	ctx.Notices.OnAdd(func(x Notice) { _ = a.flog.write("warn", x.logLine()) })
 	a.atts = NewAttachments(ctx.Store, ctx.Attachments)
 	a.imports = NewImportService(ctx, a.atts)
 	a.templates = NewTemplates(ctx.Store)

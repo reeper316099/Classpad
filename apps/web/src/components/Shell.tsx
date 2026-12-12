@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AboutDialog } from './About.js';
 import { ErrorBoundary } from './ErrorBoundary.js';
+import { RepairNotices } from './RepairNotices.js';
 import { useDialogs } from '../lib/dialogs.js';
 import { useSelectedSemester } from '../lib/hooks.js';
 import { MODULES, isOn } from '../lib/modules.js';
@@ -259,6 +260,7 @@ export function Shell() {
             New
           </button>
         </header>
+        <RepairNotices />
         <main className="content" id="main" key={section}>
           <ErrorBoundary scope="screen" resetKey={pathname}>
             <Outlet />

@@ -32,7 +32,8 @@ data/
   modules/{activities,jobs,admissions,budget}/<name>.json
 attachments/                  files you attach, stored as <sha256>.<ext>; data/attachments.json holds names and links
 backups/                      rolling zip backups (also taken before big imports and deletes)
-quarantine/                   files that failed validation, kept for you to inspect
+quarantine/                   files that failed validation, kept for you to inspect; Classpad tells you when it puts one here
+logs/classpad.log             a local problem log (up to three 512 KB files); never sent anywhere, never holds what you wrote
 ```
 
 ## JSON files

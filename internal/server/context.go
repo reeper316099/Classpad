@@ -23,6 +23,7 @@ type Context struct {
 	Notes                                                          *NoteRepo
 	Study                                                          *StudyRepo
 
+	Notices *Notices
 	Grading *GradingService
 	Search  *search.Index
 
@@ -61,7 +62,9 @@ func NewContext(dataDir string, o ContextOptions) (*Context, error) {
 		return nil, err
 	}
 	_, _ = store.BackupIfStale(6 * time.Hour)
-	c := &Context{Store: store, Bus: NewBus(), Config: NewConfig(store)}
+	c := &Context{Store: store, Bus: NewBus(), Config: NewConfig(store), Notices: NewNotices()}
+	// before anything is read: a repair while loading is reported before the rest of the app exists
+	store.OnEvent(c.Notices.Handle)
 	if err := c.Config.Load(); err != nil {
 		store.Close()
 		return nil, err

@@ -29,7 +29,7 @@ screenshot is named like `03-class-light`.
 | P-15 | App shell                     | 1 Consistency  | The term picker looks shorter than the New button beside it                                                 | any screenshot's top bar                                                           | S3  | Measure, then match the shared control height Top bar fixed in Phase 4 (all 36 px); forms follow.                                                                                                                                                        | fixed (Phase 4)            | 2 -> ? |
 | P-16 | App-wide                      | 10 Reliability | Very long names push the layout sideways (semester picker, page-header pickers, title buttons, table cells) | `e2e/unhappy.spec.ts`                                                              | S2  | Cap and wrap long text in CSS                                                                                                                                                                                                                            | fixed (Phase 7)            | 1 -> ? |
 | P-17 | Dashboard, Assignments, Tasks | 10 Reliability | A failed quick-add threw an unhandled error and showed the raw "internal error"                             | `e2e/unhappy.spec.ts`                                                              | S2  | Catch it, keep the typed text, show the friendly message                                                                                                                                                                                                 | fixed (Phase 7)            | 1 -> ? |
-| P-18 | App-wide                      | 3 States       | A damaged data file is restored from backup or quarantined, but nothing tells the user                      | `internal/jsonstore` events are never shown                                        | S2  | Show a notice saying which file and where it went                                                                                                                                                                                                        | needs-approval             | 1 -> ? |
+| P-18 | App-wide                      | 3 States       | A damaged data file is restored from backup or quarantined, but nothing tells the user                      | `internal/jsonstore` events are never shown                                        | S2  | A banner under the top bar says which file, what was done, and where the damaged copy is; it stays until dismissed. Built after approval.                                                                                                                | fixed (after Phase 8)      | 1 -> ? |
 
 ## Rubric scores before (0 broken, 1 rough, 2 fine, 3 polished)
 
@@ -66,8 +66,8 @@ My own estimates from the final screenshots and tests, on the same scale (a diff
 | Import & export  | 3           | 3         | 2      | 3         | -    | 3        |
 | Contacts (empty) | 3           | 3         | 3      | 3         | -    | 3        |
 
-App-wide: forgiveness 3 (undo, in-app confirms, reset with undo), chrome 3 (About, menu), reliability 2
-(crash screen, log and unhappy-path tests; damaged files are still fixed silently, P-18), project finish 3,
+App-wide: forgiveness 3 (undo, in-app confirms, reset with undo), chrome 3 (About, menu), reliability 3
+(crash screen, log, unhappy-path tests, and damaged files are now reported, P-18), project finish 3,
 perceived performance 2 (not measured).
 
 **Not scored higher, on purpose:** Notes stays at 2 on consistency and keyboard (the editor was out of scope
