@@ -6,7 +6,7 @@ import { Empty, Skeleton } from './ui.js';
 import { get, patch } from '../lib/api.js';
 import { attachmentBlobUrl, parseAttachmentLink, uploadForMarkdown } from '../lib/attachments.js';
 import { useDialogs } from '../lib/dialogs.js';
-import { fmtBytes } from '../lib/format.js';
+import { fmtBytes, fmtDue } from '../lib/format.js';
 import { refreshAll, useAssignments, useClasses, useNotes, useReadings } from '../lib/hooks.js';
 import { MODULES, isOn } from '../lib/modules.js';
 import { useUi } from '../lib/store.js';
@@ -66,7 +66,7 @@ export function ClassNotesTab({ c }: { c: ClassEntity }) {
               <b>{n.title}</b>
               <span className="muted small">{snippet(n.markdown) || 'Empty note'}</span>
               <span className="row tight">
-                {n.date && <span className="badge">{n.date.slice(0, 10)}</span>}
+                {n.date && <span className="badge">{fmtDue(n.date)}</span>}
                 {n.tags
                   .filter((t) => t !== 'imported')
                   .slice(0, 3)

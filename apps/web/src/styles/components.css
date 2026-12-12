@@ -1081,6 +1081,15 @@ dialog.dlg[open] {
 .hero .option-card:nth-child(3) {
   animation-delay: 120ms;
 }
+/* the one suggested first step: an accent edge, the other two stay plain */
+.option-card.suggested {
+  border-color: var(--primary);
+}
+.option-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .option-card > svg {
   box-sizing: content-box;
   padding: 9px;

@@ -413,48 +413,67 @@ export function ImportExportPage() {
 
       <section className="card stack">
         <h2>Export</h2>
-        <div className="row">
-          {COLLECTIONS.map((c) => (
+        <div className="stack tight">
+          <h3 className="small muted">Back up</h3>
+          <div className="row">
             <button
-              key={c}
               className="btn sm"
-              onClick={() => download(`/export/csv/${c}`, `${c}.csv`)}
+              onClick={() => download('/export/json', 'classpad-backup.json')}
             >
-              {c}.csv
+              Full backup (.json)
             </button>
-          ))}
+            <button
+              className="btn sm"
+              onClick={() => download('/export/markdown', 'classpad-notes.zip')}
+            >
+              Notes as Markdown (.zip)
+            </button>
+          </div>
         </div>
-        <div className="row">
-          <button
-            className="btn sm"
-            onClick={() => download('/export/ics?kind=deadlines', 'deadlines.ics')}
-          >
-            Deadlines (.ics)
-          </button>
-          <button
-            className="btn sm"
-            onClick={() => download('/export/ics?kind=timetable', 'timetable.ics')}
-          >
-            Timetable (.ics)
-          </button>
-          <button
-            className="btn sm"
-            onClick={() => download('/export/markdown', 'classpad-notes.zip')}
-          >
-            Notes as Markdown (.zip)
-          </button>
-          <button
-            className="btn sm"
-            onClick={() => download('/export/json', 'classpad-backup.json')}
-          >
-            Full backup (.json)
-          </button>
-          <button className="btn sm" onClick={() => download('/export/gradebook', 'gradebook.csv')}>
-            Gradebook (.csv)
-          </button>
-          <button className="btn sm primary" onClick={() => openInTab('/export/report')}>
-            Printable grade report
-          </button>
+        <div className="stack tight">
+          <h3 className="small muted">Calendar</h3>
+          <div className="row">
+            <button
+              className="btn sm"
+              onClick={() => download('/export/ics?kind=deadlines', 'deadlines.ics')}
+            >
+              Deadlines (.ics)
+            </button>
+            <button
+              className="btn sm"
+              onClick={() => download('/export/ics?kind=timetable', 'timetable.ics')}
+            >
+              Timetable (.ics)
+            </button>
+          </div>
+        </div>
+        <div className="stack tight">
+          <h3 className="small muted">Grades</h3>
+          <div className="row">
+            <button
+              className="btn sm"
+              onClick={() => download('/export/gradebook', 'gradebook.csv')}
+            >
+              Gradebook (.csv)
+            </button>
+            <button className="btn sm" onClick={() => openInTab('/export/report')}>
+              Printable grade report
+            </button>
+          </div>
+        </div>
+        <div className="stack tight">
+          <h3 className="small muted">Spreadsheets, one file per kind of data</h3>
+          <div className="row">
+            {COLLECTIONS.map((c) => (
+              <button
+                key={c}
+                className="btn sm"
+                onClick={() => download(`/export/csv/${c}`, `${c}.csv`)}
+              >
+                {c}.csv
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

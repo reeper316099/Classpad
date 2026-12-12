@@ -408,7 +408,9 @@ export function summarize(id: string, items: Record<string, any>[], now = new Da
         ),
       },
     ];
-  if (id === 'contacts') return [{ label: 'People', value: String(items.length) }];
+  // nothing to count yet: the empty state already says so
+  if (id === 'contacts')
+    return items.length ? [{ label: 'People', value: String(items.length) }] : [];
   if (id === 'budget') {
     const month = now.toISOString().slice(0, 7);
     const m = items.filter((i) => String(i.date).startsWith(month));

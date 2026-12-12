@@ -50,9 +50,11 @@ export function Welcome() {
             Bring over classes, assignments and notes, with a check that your grades match.
           </span>
         </button>
-        <button className="card hover option-card" onClick={() => dialogs.openSemester()}>
+        <button className="card hover option-card suggested" onClick={() => dialogs.openSemester()}>
           <Icon name="plus" size={26} />
-          <h2>Start fresh</h2>
+          <h2>
+            Start fresh <span className="badge accent">Suggested</span>
+          </h2>
           <span className="muted">Create your first semester and add classes as you go.</span>
         </button>
         <button
