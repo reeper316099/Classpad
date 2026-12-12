@@ -22,6 +22,10 @@ interface UiState {
   accent: string;
   density: Density;
   hideGrades: boolean;
+  /** The sidebar shows only icons (also happens on its own in a narrow window). */
+  sidebarCollapsed: boolean;
+  /** The Library group in the sidebar is open. */
+  libraryOpen: boolean;
   semesterId: string | null;
   /** Which optional modules are switched on (the reading tracker is on by default). */
   modules: Record<string, boolean>;
@@ -43,6 +47,8 @@ interface UiState {
         | 'accent'
         | 'density'
         | 'hideGrades'
+        | 'sidebarCollapsed'
+        | 'libraryOpen'
         | 'semesterId'
         | 'weekStart'
         | 'hour12'
@@ -76,6 +82,8 @@ export const useUi = create<UiState>()(
       accent: DEFAULT_ACCENT,
       density: 'comfortable',
       hideGrades: false,
+      sidebarCollapsed: false,
+      libraryOpen: true,
       semesterId: null,
       modules: { reading: true },
       hideJournal: true,
@@ -121,6 +129,8 @@ export const useUi = create<UiState>()(
         accent: s.accent,
         density: s.density,
         hideGrades: s.hideGrades,
+        sidebarCollapsed: s.sidebarCollapsed,
+        libraryOpen: s.libraryOpen,
         semesterId: s.semesterId,
         modules: s.modules,
         hideJournal: s.hideJournal,

@@ -76,7 +76,9 @@ test('modules: turn on, add data, journal is private by default', async () => {
   expect(await text.evaluate((e) => getComputedStyle(e).filter)).toBe('none');
 
   await page.locator('aside.sidebar').getByRole('link', { name: 'Budget', exact: true }).click();
+  // the page's own button, not the top bar's New menu
   await page
+    .locator('#main')
     .getByRole('button', { name: /^(New|Add)/ })
     .first()
     .click();

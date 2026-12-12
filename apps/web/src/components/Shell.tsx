@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AboutDialog } from './About.js';
 import { ErrorBoundary } from './ErrorBoundary.js';
@@ -15,18 +15,56 @@ import { Dialogs } from './Dialogs.js';
 import { QuickOpen } from './NoteDialogs.js';
 import { Notifier } from './Notifier.js';
 import { Icon, type IconName } from './Icon.js';
+import { FloatingMenu, type MenuItem } from './Menu.js';
+import { fmtDateRange } from '../lib/dates.js';
 import { ConfirmHost, Dialog, Toasts } from './ui.js';
 
-const NAV: [string, string, IconName][] = [
+type NavItem = [to: string, label: string, icon: IconName];
+
+// The sidebar groups what people do every day, then what belongs to a course. Optional modules
+// follow in the Library group. (The native Go menu keeps its own order, so Cmd/Ctrl+1..8 still work.)
+const DAILY: NavItem[] = [
   ['/', 'Dashboard', 'home'],
-  ['/classes', 'Classes', 'classes'],
   ['/assignments', 'Assignments', 'assignments'],
-  ['/notes', 'Notes', 'notes'],
   ['/planner', 'Planner', 'planner'],
-  ['/study', 'Study', 'study'],
+  ['/notes', 'Notes', 'notes'],
+];
+const COURSES: NavItem[] = [
+  ['/classes', 'Classes', 'classes'],
   ['/grades', 'Grades', 'grades'],
   ['/gpa', 'GPA', 'gpa'],
+  ['/study', 'Study', 'study'],
 ];
+
+/** The name of the current screen, for the breadcrumb in the top bar. */
+const SECTION_TITLES: Record<string, string> = {
+  '': 'Dashboard',
+  classes: 'Classes',
+  assignments: 'Assignments',
+  notes: 'Notes',
+  planner: 'Planner',
+  study: 'Study',
+  grades: 'Grades',
+  gpa: 'GPA',
+  import: 'Import & export',
+  settings: 'Settings',
+  journal: 'Journal',
+  flashcards: 'Flashcards',
+  dev: 'Components',
+};
+
+/** True in a window narrow enough that the sidebar is always an icon rail. */
+function useNarrow(): boolean {
+  const query = '(max-width: 860px)';
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
 
 const MOD_KEY = /Mac|iPhone|iPad/.test(typeof navigator === 'undefined' ? '' : navigator.platform)
   ? '⌘'
@@ -60,11 +98,6 @@ export function Shell() {
   const { semester, semesters } = useSelectedSemester();
   const qc = useQueryClient();
   const { data: lockStatus } = useLockStatus();
-  const modNav = MODULES.filter((m) => isOn(ui.modules, m.id)).map(
-    (m) =>
-      [m.custom ? `/${m.id}` : `/modules/${m.id}`, m.label, m.icon] as [string, string, IconName],
-  );
-
   useEffect(() => {
     applyAppearance(ui);
   }, [ui.theme, ui.accent, ui.density, ui.hideGrades, ui.hideJournal]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -135,67 +168,172 @@ export function Shell() {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nextTheme = ui.theme === 'system' ? 'light' : ui.theme === 'light' ? 'dark' : 'system';
+  const narrow = useNarrow();
+  const rail = ui.sidebarCollapsed || narrow;
+  const modNav: NavItem[] = MODULES.filter((m) => isOn(ui.modules, m.id)).map((m) => [
+    m.custom ? `/${m.id}` : `/modules/${m.id}`,
+    m.label,
+    m.icon,
+  ]);
+  const inLibrary = modNav.some(([to]) => pathname === to || pathname.startsWith(`${to}/`));
+  const libraryOpen = ui.libraryOpen || inLibrary || rail;
+  const moduleId = section === 'modules' ? pathname.split('/')[2] : undefined;
+  const title =
+    (moduleId && MODULES.find((m) => m.id === moduleId)?.label) || SECTION_TITLES[section] || '';
+
+  const [menu, setMenu] = useState<null | { kind: 'new' | 'view'; x: number; y: number }>(null);
+  const newBtn = useRef<HTMLButtonElement>(null);
+  const viewBtn = useRef<HTMLButtonElement>(null);
+  const openMenu = (kind: 'new' | 'view', btn: HTMLButtonElement | null) => {
+    const r = btn?.getBoundingClientRect();
+    setMenu({ kind, x: Math.max(8, (r?.right ?? 240) - 240), y: (r?.bottom ?? 48) + 6 });
+  };
+  const closeMenu = () => {
+    const kind = menu?.kind;
+    setMenu(null);
+    (kind === 'new' ? newBtn : viewBtn).current?.focus();
+  };
+  const newItems: MenuItem[] = [
+    {
+      id: 'n-asg',
+      label: 'New assignment',
+      shortcut: 'A',
+      onSelect: () => dialogs.openAssignment(),
+    },
+    { id: 'n-task', label: 'New task', shortcut: 'T', onSelect: () => dialogs.openTask() },
+    { id: 'n-note', label: 'New note', shortcut: 'N', onSelect: () => dialogs.openNote() },
+    { id: 'n-class', label: 'New class', onSelect: () => dialogs.openClass() },
+    { id: 'n-sem', label: 'New semester', onSelect: () => dialogs.openSemester() },
+  ];
+  const viewItems: MenuItem[] = [
+    ...(['light', 'dark', 'system'] as const).map((t) => ({
+      id: `t-${t}`,
+      section: 'Theme',
+      label: t === 'system' ? 'Match my computer' : t === 'light' ? 'Light' : 'Dark',
+      checked: ui.theme === t,
+      onSelect: () => ui.set({ theme: t }),
+    })),
+    ...(['comfortable', 'compact'] as const).map((d) => ({
+      id: `d-${d}`,
+      section: 'Density',
+      label: d === 'compact' ? 'Compact' : 'Comfortable',
+      checked: ui.density === d,
+      onSelect: () => ui.set({ density: d }),
+    })),
+    {
+      id: 'hide-grades',
+      section: 'Privacy',
+      label: 'Hide grades (screen sharing)',
+      checked: ui.hideGrades,
+      onSelect: () => ui.set({ hideGrades: !ui.hideGrades }),
+    },
+  ];
+
+  const link = ([to, label, icon]: NavItem) => (
+    <NavLink
+      key={to}
+      to={to}
+      end={to === '/'}
+      className={({ isActive }) => (isActive ? 'active' : '')}
+      title={label}
+    >
+      <Icon name={icon} />
+      <span className="lbl">{label}</span>
+    </NavLink>
+  );
+
   return (
-    <div className="app">
+    <div className="app" data-rail={rail ? 'on' : undefined}>
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark">
             <Icon name="sparkle" size={16} />
           </span>
-          Classpad
+          <span className="lbl">Classpad</span>
         </div>
-        <nav className="nav" aria-label="Main">
-          {NAV.map(([to, label, icon]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) => (isActive ? 'active' : '')}
-              title={label}
+        {semesters.length > 0 && (
+          // a real <select> sits invisibly over the card: it keeps the native picker and keyboard behavior
+          <label className="term" title={semester?.name}>
+            <Icon name="planner" />
+            <span className="term-text lbl">
+              <span className="term-name">{semester?.name}</span>
+              {semester?.start && semester.end && (
+                <span className="term-dates">{fmtDateRange(semester.start, semester.end)}</span>
+              )}
+            </span>
+            <Icon name="chevron-down" size={14} className="term-caret" />
+            <select
+              aria-label="Semester"
+              value={semester?.id ?? ''}
+              onChange={(e) => ui.set({ semesterId: e.target.value })}
             >
-              <Icon name={icon} />
-              {label}
-            </NavLink>
-          ))}
-          {modNav.length > 0 && (
+              {semesters.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <nav className="nav" aria-label="Main">
+          <div className="nav-block">{DAILY.map(link)}</div>
+          <div className="nav-block" role="group" aria-label="Courses">
             <div className="nav-group" aria-hidden="true">
-              Modules
+              Courses
+            </div>
+            {COURSES.map(link)}
+          </div>
+          {modNav.length > 0 && (
+            <div className="nav-block" role="group" aria-label="Library">
+              {!rail && (
+                <button
+                  className="nav-group nav-group-btn"
+                  aria-expanded={libraryOpen}
+                  aria-controls="library-links"
+                  onClick={() => ui.set({ libraryOpen: !ui.libraryOpen })}
+                  disabled={inLibrary}
+                >
+                  Library
+                  <Icon name="chevron-down" size={14} className="nav-group-caret" />
+                </button>
+              )}
+              <div id="library-links" hidden={!libraryOpen}>
+                {modNav.map(link)}
+              </div>
             </div>
           )}
-          {modNav.map(([to, label, icon]) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) => (isActive ? 'active' : '')}
-              title={label}
-            >
-              <Icon name={icon} />
-              {label}
-            </NavLink>
-          ))}
         </nav>
         <div className="sidebar-foot nav">
-          <NavLink
-            to="/import"
-            className={({ isActive }) => (isActive ? 'active' : '')}
-            title="Import & export"
-          >
-            <Icon name="import" />
-            Import & export
-          </NavLink>
-          <NavLink
-            to="/settings"
-            className={({ isActive }) => (isActive ? 'active' : '')}
-            title="Settings"
-          >
-            <Icon name="settings" />
-            Settings
-          </NavLink>
+          {link(['/import', 'Import & export', 'import'])}
+          {link(['/settings', 'Settings', 'settings'])}
+          {!narrow && (
+            <button
+              className="nav-btn"
+              onClick={() => ui.set({ sidebarCollapsed: !ui.sidebarCollapsed })}
+              aria-pressed={ui.sidebarCollapsed}
+              title={ui.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              <Icon name="sidebar" />
+              <span className="lbl">
+                {ui.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              </span>
+            </button>
+          )}
         </div>
       </aside>
       <div className="main">
         <header className="topbar">
+          <nav className="crumb" aria-label="Breadcrumb">
+            {semester && (
+              <>
+                <span className="crumb-parent">{semester.name}</span>
+                <span aria-hidden="true">/</span>
+              </>
+            )}
+            <span className="crumb-here" aria-current="page">
+              {title}
+            </span>
+          </nav>
           <button
             className="search-btn"
             onClick={() => ui.setPalette(true)}
@@ -207,59 +345,51 @@ export function Shell() {
             </span>{' '}
             <kbd>{MOD_KEY} K</kbd>
           </button>
-          <span className="grow" />
-          {lockStatus?.enabled && (
+          <div className="topbar-actions">
+            {lockStatus?.enabled && (
+              <button
+                className="btn"
+                onClick={() =>
+                  void post('/lock/lock').then(() => qc.invalidateQueries({ queryKey: ['lock'] }))
+                }
+                aria-label="Lock Classpad now"
+              >
+                <Icon name="lock" size={14} /> Lock
+              </button>
+            )}
             <button
-              className="btn"
-              onClick={() =>
-                void post('/lock/lock').then(() => qc.invalidateQueries({ queryKey: ['lock'] }))
-              }
-              aria-label="Lock Classpad now"
+              ref={newBtn}
+              className="btn quiet"
+              onClick={() => openMenu('new', newBtn.current)}
+              aria-haspopup="menu"
+              aria-expanded={menu?.kind === 'new'}
+              title="Create something new"
             >
-              <Icon name="lock" size={14} /> Lock
+              <Icon name="plus" size={16} />
+              New
+              <Icon name="chevron-down" size={14} />
             </button>
-          )}
-          {semesters.length > 0 && (
-            <select
-              className="select"
-              style={{ width: 'auto' }}
-              aria-label="Semester"
-              value={semester?.id ?? ''}
-              onChange={(e) => ui.set({ semesterId: e.target.value })}
+            <button
+              ref={viewBtn}
+              className="btn ghost icon"
+              onClick={() => openMenu('view', viewBtn.current)}
+              aria-haspopup="menu"
+              aria-expanded={menu?.kind === 'view'}
+              aria-label="View options"
+              title="View options: theme, density, privacy"
             >
-              {semesters.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          )}
-          <button
-            className="btn ghost icon"
-            onClick={() => ui.set({ hideGrades: !ui.hideGrades })}
-            aria-pressed={ui.hideGrades}
-            aria-label={ui.hideGrades ? 'Show grades' : 'Hide grades'}
-            title="Hide grades (screen sharing)"
-          >
-            <Icon name={ui.hideGrades ? 'eye-off' : 'eye'} />
-          </button>
-          <button
-            className="btn ghost icon"
-            onClick={() => ui.set({ theme: nextTheme })}
-            aria-label={`Theme: ${ui.theme}. Switch to ${nextTheme}`}
-            title={`Theme: ${ui.theme}`}
-          >
-            <Icon name={ui.theme === 'dark' ? 'moon' : 'sun'} />
-          </button>
-          <button
-            className="btn quiet"
-            onClick={() => dialogs.openAssignment()}
-            title="New assignment (A)"
-          >
-            <Icon name="plus" size={16} />
-            New
-          </button>
+              <Icon name="sliders" />
+            </button>
+          </div>
         </header>
+        {menu && (
+          <FloatingMenu
+            at={{ x: menu.x, y: menu.y }}
+            items={menu.kind === 'new' ? newItems : viewItems}
+            onClose={closeMenu}
+            label={menu.kind === 'new' ? 'Create' : 'View options'}
+          />
+        )}
         <RepairNotices />
         <main className="content" id="main" key={section}>
           <ErrorBoundary scope="screen" resetKey={pathname}>

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### A new app shell
+
+- **Grouped sidebar.** Daily screens first (Dashboard, Assignments, Planner, Notes), then **Courses** (Classes, Grades, GPA, Study), then a **Library** group for the optional modules that you can close. The sidebar can collapse to icons, and that choice is remembered.
+- **Term card.** The semester picker moved from the top bar to the top of the sidebar and shows the term's dates.
+- **A calmer top bar.** A breadcrumb, one search, a **New** menu (assignment, task, note, class, semester) and a **View options** menu for theme, density and hiding grades. Settings and the command palette still have all of these.
+- Nothing about your data, shortcuts or the native menus changed.
+
 ## 1.6.0 (2026-12-11)
 
 This release also includes the redesign from the unpublished 1.5.0 draft ("A new look", below).

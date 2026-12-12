@@ -46,7 +46,8 @@
   flex-direction: column;
   gap: 2px;
 }
-.nav a {
+.nav a,
+.nav-btn {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -59,7 +60,17 @@
     background 0.15s var(--ease),
     color 0.15s;
 }
-.nav a:hover {
+.nav-btn {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 520;
+  cursor: pointer;
+  text-align: left;
+}
+.nav a:hover,
+.nav-btn:hover {
   background: color-mix(in oklab, var(--text) 5%, transparent);
   color: var(--text);
 }
@@ -68,7 +79,8 @@
   color: var(--primary);
   font-weight: 620;
 }
-.nav a:focus-visible {
+.nav a:focus-visible,
+.nav-btn:focus-visible {
   outline-offset: -2px;
 }
 .nav .grow {
@@ -133,11 +145,12 @@
   text-overflow: ellipsis;
 }
 .search-btn {
+  flex: 0 1 460px;
   min-height: 36px;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 260px;
+  min-width: 0;
   padding: 8px 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
@@ -222,31 +235,213 @@
   margin-left: auto;
 }
 
-/* narrow windows: the sidebar becomes an icon rail (labels stay in the markup for screen readers) */
+/* ---------- sidebar and top bar structure ---------- */
+/* grouped navigation: a little air between groups, a quiet heading for each */
+.nav-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-block + .nav-block {
+  margin-top: var(--space-2);
+}
+.nav-group-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.nav-group-btn:disabled {
+  cursor: default;
+}
+.nav-group-caret {
+  transition: transform var(--dur) var(--ease);
+}
+.nav-group-btn[aria-expanded='false'] .nav-group-caret {
+  transform: rotate(-90deg);
+}
+#library-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#library-links[hidden] {
+  display: none;
+}
+
+/* the term switcher: a card that shows the term's name and dates; the real <select> sits invisibly on top */
+.term {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.term:hover {
+  border-color: var(--border-strong);
+}
+.term:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.term-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.term-name {
+  color: var(--text);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.term-dates {
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.term select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* top bar: where you are, one search, then the actions */
+.crumb {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.crumb-parent {
+  min-width: 0;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumb-here {
+  color: var(--text);
+  font-weight: 600;
+}
+.topbar-actions {
+  flex: 1 1 0;
+  /* the buttons never shrink; the breadcrumb and search give way first */
+  min-width: max-content;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* the icon rail: a narrow window always has it; the collapse button turns it on in a wide one.
+   Labels stay in the page for screen readers and show as a tooltip (the title attribute). */
+.app[data-rail='on'] {
+  grid-template-columns: 64px 1fr;
+}
+.app[data-rail='on'] .sidebar {
+  padding: var(--space-3) var(--space-2);
+}
+.app[data-rail='on'] .lbl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.app[data-rail='on'] .brand {
+  justify-content: center;
+  padding: 4px 0 10px;
+}
+.app[data-rail='on'] .nav a,
+.app[data-rail='on'] .nav-btn {
+  justify-content: center;
+  padding: 10px 0;
+  gap: 0;
+}
+.app[data-rail='on'] .nav-group,
+.app[data-rail='on'] .term-caret {
+  display: none;
+}
+.app[data-rail='on'] .nav-block + .nav-block {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.app[data-rail='on'] .term {
+  justify-content: center;
+  padding: 8px 0;
+}
+/* The same rail for a narrow window, in pure CSS: the layout must not wait for a script to notice the
+   window size. Keep in sync with the rules above. */
 @media (max-width: 860px) {
   .app {
-    grid-template-columns: 60px 1fr;
+    grid-template-columns: 64px 1fr;
   }
-  .sidebar {
+  .app .sidebar {
     padding: var(--space-3) var(--space-2);
   }
-  .brand {
+  .app .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .app .brand {
     justify-content: center;
     padding: 4px 0 10px;
-    font-size: 0;
   }
-  .nav a {
+  .app .nav a,
+  .app .nav-btn {
     justify-content: center;
     padding: 10px 0;
-    font-size: 0;
     gap: 0;
   }
-  .nav-group {
+  .app .nav-group,
+  .app .term-caret {
     display: none;
   }
-  .search-btn {
-    min-width: 0;
-    flex: 1;
+  .app .nav-block + .nav-block {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+  .app .term {
+    justify-content: center;
+    padding: 8px 0;
+  }
+}
+@media (max-width: 860px) {
+  .crumb-parent,
+  .crumb-parent + span {
+    display: none;
+  }
+  .topbar {
+    padding-inline: var(--space-3);
   }
 }
 

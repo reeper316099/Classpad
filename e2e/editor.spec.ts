@@ -163,7 +163,7 @@ test('toggles fold and unfold, and the state is kept in the file', async () => {
     '<details open>\n<summary>Why?</summary>\n\nBecause of the hidden body.\n\n</details>\n\nafter';
   const id = await open(md);
   await expect(content()).toContainText('hidden body');
-  await page.getByRole('button', { name: 'Collapse' }).click();
+  await page.getByRole('button', { name: 'Collapse', exact: true }).click();
   await expect(content().getByText('Because of the hidden body.')).toBeHidden();
   await expect.poll(saved(id)).toBe(md.replace('<details open>', '<details>'));
   await page.getByRole('button', { name: 'Expand' }).click();
