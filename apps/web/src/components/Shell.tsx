@@ -12,7 +12,7 @@ import { Dialogs } from './Dialogs.js';
 import { QuickOpen } from './NoteDialogs.js';
 import { Notifier } from './Notifier.js';
 import { Icon, type IconName } from './Icon.js';
-import { Dialog, Toasts } from './ui.js';
+import { ConfirmHost, Dialog, Toasts } from './ui.js';
 
 const NAV: [string, string, IconName][] = [
   ['/', 'Dashboard', 'home'],
@@ -277,6 +277,7 @@ export function Shell() {
         </div>
       </Dialog>
       <Toasts toasts={ui.toasts} dismiss={ui.dismiss} />
+      <ConfirmHost />
     </div>
   );
 }

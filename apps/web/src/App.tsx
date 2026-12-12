@@ -47,7 +47,7 @@ const client = new QueryClient({
       const msg = friendlyError(e);
       if (msg === lastError.msg && Date.now() - lastError.at < 15_000) return;
       lastError = { msg, at: Date.now() };
-      useUi.getState().toast(msg, { ms: 8000 });
+      useUi.getState().toast(msg, { ms: 8000, kind: 'error' });
     },
   }),
   defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } },

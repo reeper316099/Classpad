@@ -364,6 +364,17 @@
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   border-color: var(--danger);
 }
+/* the confirm button of a destructive dialog: filled, so it reads as the serious choice */
+.btn.danger.solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+  box-shadow: none;
+}
+.btn.danger.solid:hover {
+  background: var(--danger);
+  filter: brightness(1.1);
+}
 .btn.sm {
   min-height: 30px;
   padding: 4px 10px;
@@ -372,6 +383,10 @@
 .btn.icon {
   padding: 0;
   width: 36px;
+}
+/* a small icon button is a square, the same height as the other small controls */
+.btn.icon.sm {
+  width: 30px;
 }
 .btn[disabled] {
   opacity: 0.5;
@@ -923,6 +938,27 @@ dialog.dlg[open] {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   animation: pop 0.2s var(--ease);
+}
+
+/* error and success toasts: an icon and a colored edge, never color alone */
+.toast.error {
+  border-left: 3px solid var(--danger);
+}
+.toast.success {
+  border-left: 3px solid var(--success);
+}
+.toast.error > svg {
+  color: var(--danger);
+  flex: none;
+}
+.toast.success > svg {
+  color: var(--success);
+  flex: none;
+}
+/* an error where content would be: same shape as an empty state, with a red icon */
+.empty.error > svg {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 .palette {

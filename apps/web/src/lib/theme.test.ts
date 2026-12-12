@@ -38,6 +38,7 @@ function pairs(t: Record<string, string>, mode: 'light' | 'dark'): Pair[] {
   }
   for (const g of ['bg', 'surface', 'surface-solid'])
     out.push([`control border on ${g}`, v('control-border'), v(g), 3]);
+  out.push(['text on a solid danger button', v('on-danger'), v('danger'), 4.5]);
   for (const s of ['success', 'warning', 'danger', 'info']) {
     out.push([`${s} on surface`, v(s), v('surface'), 4.5]);
     out.push([`${s} badge`, v(s), over(v(s), 0.12, v('surface')), 4.5]);

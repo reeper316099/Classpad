@@ -13,6 +13,8 @@ export interface Toast {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** error and success toasts get an icon and a colored edge; plain ones stay neutral */
+  kind?: 'info' | 'error' | 'success';
 }
 
 interface UiState {
@@ -54,7 +56,12 @@ interface UiState {
   setHelp: (open: boolean) => void;
   toast: (
     message: string,
-    opts?: { actionLabel?: string; onAction?: () => void; ms?: number },
+    opts?: {
+      actionLabel?: string;
+      onAction?: () => void;
+      ms?: number;
+      kind?: Toast['kind'];
+    },
   ) => void;
   dismiss: (id: number) => void;
 }
@@ -85,10 +92,18 @@ export const useUi = create<UiState>()(
         set({
           toasts: [
             ...get().toasts,
-            { id, message, actionLabel: opts.actionLabel, onAction: opts.onAction },
+            {
+              id,
+              message,
+              actionLabel: opts.actionLabel,
+              onAction: opts.onAction,
+              kind: opts.kind,
+            },
           ],
         });
-        setTimeout(() => get().dismiss(id), opts.ms ?? (opts.onAction ? 8000 : 3500));
+        // errors stay a little longer: they need reading, and often acting on
+        const ms = opts.ms ?? (opts.onAction ? 8000 : opts.kind === 'error' ? 7000 : 3500);
+        setTimeout(() => get().dismiss(id), ms);
       },
       dismiss: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
     }),

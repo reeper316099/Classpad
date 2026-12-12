@@ -92,6 +92,7 @@
   --success: #0a6b45;
   --warning: #8a5200;
   --danger: #ae2240;
+  --on-danger: #ffffff;
   --info: #1d55c9;
 
   /* elevation: flat, resting, raised, overlay */
@@ -133,6 +134,7 @@
   --success: #46d99a;
   --warning: #efb659;
   --danger: #ff7d93;
+  --on-danger: #1a0b10;
   --info: #8db2ff;
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
@@ -162,6 +164,7 @@
     --success: #46d99a;
     --warning: #efb659;
     --danger: #ff7d93;
+    --on-danger: #1a0b10;
     --info: #8db2ff;
     --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);

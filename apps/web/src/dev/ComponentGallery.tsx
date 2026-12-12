@@ -9,15 +9,20 @@
  */
 import { useState, type ReactNode } from 'react';
 import {
+  ConfirmHost,
   Dialog,
   Empty,
+  ErrorState,
   Field,
+  IconButton,
   PageHead,
   Skeleton,
+  SkeletonRows,
   Toasts,
   classStyle,
   ClassChip,
 } from '../components/ui.js';
+import { confirmAction } from '../lib/confirm.js';
 import { Icon } from '../components/Icon.js';
 import { ACCENTS, CLASS_COLORS } from '../lib/color.js';
 import './gallery.css';
@@ -320,17 +325,57 @@ export default function ComponentGallery() {
           <button className="btn" onClick={() => setOpen(true)}>
             Open a dialog
           </button>
+          <button
+            className="btn"
+            onClick={() =>
+              void confirmAction({
+                title: 'Delete “Biology 101”?',
+                message: '14 notes and 6 assignments will be removed. A backup is taken first.',
+                confirmLabel: 'Delete class',
+                destructive: true,
+              })
+            }
+          >
+            Confirm a delete
+          </button>
+          <button
+            className="btn"
+            onClick={() =>
+              void confirmAction({
+                title: 'Export anyway?',
+                message: 'Exported files are not encrypted.',
+                confirmLabel: 'Export',
+              })
+            }
+          >
+            Confirm something safe
+          </button>
+          <IconButton label="Edit" icon="edit" />
+          <IconButton label="Delete" icon="trash" />
+          <IconButton label="Disabled" icon="trash" disabled />
         </div>
         <Toasts
           toasts={[
             { id: 1, message: 'Assignment saved' },
             { id: 2, message: 'Deleted “Lab 3”', actionLabel: 'Undo' },
+            { id: 3, message: 'Saved', kind: 'success' },
+            { id: 4, message: 'Could not save. The file is read-only.', kind: 'error' },
           ]}
           dismiss={() => undefined}
         />
         <div className="gal-grid">
           <Cell label="skeleton">
             <Skeleton h={64} />
+          </Cell>
+          <Cell label="skeleton rows (a list or table while loading)">
+            <SkeletonRows rows={3} />
+          </Cell>
+          <Cell label="error state">
+            <ErrorState
+              message="Classpad cannot reach its built-in server. Quit and reopen Classpad."
+              onRetry={() => undefined}
+              details="NETWORK 0"
+            />
           </Cell>
           <Cell label="empty state">
             <Empty
@@ -344,6 +389,7 @@ export default function ComponentGallery() {
         </div>
       </Block>
 
+      <ConfirmHost />
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
