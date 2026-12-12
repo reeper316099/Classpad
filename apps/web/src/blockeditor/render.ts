@@ -43,6 +43,46 @@ function mathHtml(src: string, display: boolean): string {
   }
 }
 
+/** $math$ the way the editor reads it: not starting or ending with a space, not followed by a digit. */
+const CELL_MATH = /\$(?! )((?:\\.|[^$\\\n])+?)(?<! )\$(?!\d)/g;
+
+/** Split a table cell's text into plain pieces and formulas, in order. */
+export function splitCellMath(text: string): { text: string; formula: boolean }[] {
+  const out: { text: string; formula: boolean }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(CELL_MATH)) {
+    if (m.index! > last) out.push({ text: text.slice(last, m.index), formula: false });
+    out.push({ text: m[1]!, formula: true });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), formula: false });
+  return out;
+}
+
+/**
+ * A table cell is a text box, which cannot show a formula. While it is not being edited, a rendered copy
+ * sits over it; clicking in shows the source again. Call after the cell's text changes.
+ */
+export function syncCellView(input: HTMLInputElement): void {
+  const view = input.nextElementSibling;
+  if (!(view instanceof HTMLElement) || !view.classList.contains('af-cell-view')) return;
+  const parts = splitCellMath(input.value);
+  const has = parts.some((p) => p.formula);
+  input.classList.toggle('has-math', has);
+  view.replaceChildren();
+  if (!has) return;
+  for (const p of parts) {
+    if (!p.formula) {
+      view.append(document.createTextNode(p.text));
+      continue;
+    }
+    const m = document.createElement('span');
+    m.className = 'af-imath';
+    m.innerHTML = mathHtml(p.text, false);
+    view.append(m);
+  }
+}
+
 export interface RenderHooks {
   /** Attachment images resolve to blob URLs asynchronously. */
   onImageError?: (id: string) => void;
@@ -319,7 +359,11 @@ export class Renderer {
             input.dataset.row = String(ri);
             input.dataset.col = String(ci);
             input.setAttribute('aria-label', `Row ${ri + 1}, column ${ci + 1}`);
-            cell.appendChild(input);
+            const view = document.createElement('span');
+            view.className = 'af-cell-view';
+            view.setAttribute('aria-hidden', 'true');
+            cell.append(input, view);
+            syncCellView(input);
             tr.appendChild(cell);
           });
           t.appendChild(tr);

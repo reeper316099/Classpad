@@ -274,7 +274,7 @@ func (s *Shell) buildMenu(mac bool) *application.Menu {
 	m := s.app.Menu.New()
 	if mac {
 		appMenu := m.AddSubmenu(server.AppName)
-		appMenu.AddRole(application.About)
+		appMenu.Add("About " + server.AppName).OnClick(s.send("about"))
 		appMenu.AddSeparator()
 		appMenu.Add("Settings…").SetAccelerator("CmdOrCtrl+,").OnClick(s.send("settings"))
 		appMenu.AddSeparator()
@@ -335,9 +335,10 @@ func (s *Shell) buildMenu(mac bool) *application.Menu {
 	help := m.AddSubmenu("Help")
 	// the page handles "?" itself; the menu item only shows it exists
 	help.Add("Keyboard Shortcuts").OnClick(s.send("help"))
+	if !mac {
+		help.Add("About " + server.AppName).OnClick(s.send("about"))
+	}
 	help.Add("Show Data Folder").OnClick(func(*application.Context) { _ = s.OpenDataFolder() })
 	help.Add("Your data stays on this computer").SetEnabled(false)
-	help.AddSeparator()
-	help.Add("Version " + version).SetEnabled(false)
 	return m
 }

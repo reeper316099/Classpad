@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { appVersion } from '../components/About.js';
 import { Icon } from '../components/Icon.js';
 import { ModulesSettings, PrivacySettings } from '../components/PrivacySettings.js';
 import { PageHead } from '../components/ui.js';
@@ -6,8 +7,27 @@ import { confirmAction } from '../lib/confirm.js';
 import { del, get } from '../lib/api.js';
 import { ACCENTS } from '../lib/color.js';
 import { refreshAll } from '../lib/hooks.js';
+import { GROUPS, isDefault, resetGroup, type SettingsGroup } from '../lib/settingsDefaults.js';
 import { useUi } from '../lib/store.js';
 import type { GradingScheme } from '../lib/types.js';
+
+/** Puts one group of preferences back to how Classpad ships; offers Undo, never touches your data. */
+function ResetGroup({ group }: { group: SettingsGroup }) {
+  const state = useUi();
+  const toast = useUi((s) => s.toast);
+  return (
+    <button
+      className="btn ghost sm"
+      disabled={isDefault(group, state)}
+      onClick={() => {
+        const undo = resetGroup(group);
+        toast(`${GROUPS[group].label} reset to defaults`, { actionLabel: 'Undo', onAction: undo });
+      }}
+    >
+      Reset to defaults
+    </button>
+  );
+}
 
 export function SettingsPage() {
   const ui = useUi();
@@ -24,7 +44,10 @@ export function SettingsPage() {
     <>
       <PageHead title="Settings" />
       <section className="card stack">
-        <h2>Appearance</h2>
+        <div className="card-title">
+          <h2>Appearance</h2>
+          <ResetGroup group="appearance" />
+        </div>
         <div className="row">
           <span className="label" style={{ width: 90 }}>
             Theme
@@ -88,7 +111,10 @@ export function SettingsPage() {
       <ModulesSettings />
       <PrivacySettings />
       <section className="card stack">
-        <h2>Calendar & time</h2>
+        <div className="card-title">
+          <h2>Calendar & time</h2>
+          <ResetGroup group="calendar" />
+        </div>
         <div className="row">
           <span className="label" style={{ width: 120 }}>
             Week starts on
@@ -123,7 +149,10 @@ export function SettingsPage() {
         </div>
       </section>
       <section className="card stack">
-        <h2>Reminders</h2>
+        <div className="card-title">
+          <h2>Reminders</h2>
+          <ResetGroup group="reminders" />
+        </div>
         <p className="muted small">
           Desktop notifications for deadlines and dated tasks, generated on this computer. Nothing
           is sent anywhere.
@@ -184,7 +213,10 @@ export function SettingsPage() {
         </div>
       </section>
       <section className="card stack">
-        <h2>Pomodoro timer</h2>
+        <div className="card-title">
+          <h2>Pomodoro timer</h2>
+          <ResetGroup group="pomodoro" />
+        </div>
         <div className="form-grid">
           {(
             [
@@ -271,6 +303,18 @@ export function SettingsPage() {
             </button>
           </div>
         )}
+      </section>
+      <section className="card stack">
+        <h2>About</h2>
+        <div className="row">
+          <span>
+            Classpad <span className="muted">{appVersion()}</span>
+          </span>
+          <span className="grow" />
+          <button className="btn" onClick={() => ui.setAbout(true)}>
+            About Classpad
+          </button>
+        </div>
       </section>
     </>
   );

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AboutDialog } from './About.js';
 import { ErrorBoundary } from './ErrorBoundary.js';
 import { useDialogs } from '../lib/dialogs.js';
 import { useSelectedSemester } from '../lib/hooks.js';
@@ -129,6 +130,7 @@ export function Shell() {
       else if (a === 'quick-open') dialogs.setQuickOpen(true);
       else if (a === 'palette') useUi.getState().setPalette(true);
       else if (a === 'help') useUi.getState().setHelp(true);
+      else if (a === 'about') useUi.getState().setAbout(true);
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -286,6 +288,7 @@ export function Shell() {
       </Dialog>
       <Toasts toasts={ui.toasts} dismiss={ui.dismiss} />
       <ConfirmHost />
+      <AboutDialog />
     </div>
   );
 }

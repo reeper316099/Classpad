@@ -33,6 +33,7 @@ interface UiState {
   pomodoro: PomodoroConfig;
   paletteOpen: boolean;
   helpOpen: boolean;
+  aboutOpen: boolean;
   toasts: Toast[];
   set: (
     patch: Partial<
@@ -54,6 +55,7 @@ interface UiState {
   ) => void;
   setPalette: (open: boolean) => void;
   setHelp: (open: boolean) => void;
+  setAbout: (open: boolean) => void;
   toast: (
     message: string,
     opts?: {
@@ -83,10 +85,12 @@ export const useUi = create<UiState>()(
       pomodoro: DEFAULT_POMODORO,
       paletteOpen: false,
       helpOpen: false,
+      aboutOpen: false,
       toasts: [],
       set: (patch) => set(patch),
       setPalette: (paletteOpen) => set({ paletteOpen }),
       setHelp: (helpOpen) => set({ helpOpen }),
+      setAbout: (aboutOpen) => set({ aboutOpen }),
       toast: (message, opts = {}) => {
         const id = ++seq;
         set({

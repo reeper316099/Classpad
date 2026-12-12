@@ -20,7 +20,7 @@ import {
   type Result,
   type Selection,
 } from './core.js';
-import { Renderer, hasText, offsetIn, textLength } from './render.js';
+import { Renderer, hasText, offsetIn, syncCellView, textLength } from './render.js';
 import { CALLOUT_ICONS, TURN_ITEMS, filterItems, itemOf, type BlockItem } from './items.js';
 import { friendlyError } from '../lib/messages.js';
 
@@ -808,6 +808,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, Props>(function BlockEd
       if (!id || !b) return;
       const rows = ((b.data?.rows as string[][]) ?? []).map((row) => [...row]);
       rows[Number(t.dataset.row)]![Number(t.dataset.col)] = t.value;
+      syncCellView(t);
       run({ name: 'setAttrs', path: blockPath(id)!, attrs: { rows } }, { keepDom: true });
     };
 

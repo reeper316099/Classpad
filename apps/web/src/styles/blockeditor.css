@@ -302,6 +302,31 @@
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
+/* a table cell holding $math$: the rendered copy shows until you click in to edit the source */
+.af-table td,
+.af-table th {
+  position: relative;
+}
+.af-cell-view {
+  position: absolute;
+  inset: 0;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+.af-table th .af-cell-view {
+  font-weight: 600;
+}
+.af-cell.has-math:not(:focus) {
+  color: transparent;
+}
+.af-cell:focus + .af-cell-view {
+  display: none;
+}
 .af-table-add {
   margin: 4px 6px 0 0;
   border: 0;

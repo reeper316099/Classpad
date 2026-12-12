@@ -178,6 +178,17 @@ try {
       await page.keyboard.press('a');
       await shot(page, '17-dialog-assignment', scheme);
       await page.keyboard.press('Escape');
+      // the confirmation dialog and the About screen
+      await go(page, '/settings');
+      await page.getByRole('button', { name: 'Delete demo data' }).click();
+      await page.waitForTimeout(300);
+      await shot(page, '17-dialog-confirm', scheme);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      await page.getByRole('button', { name: 'About Classpad' }).click();
+      await page.waitForTimeout(300);
+      await shot(page, '17-dialog-about', scheme);
+      await page.keyboard.press('Escape');
       // keyboard focus: a few Tabs from the top of a list screen
       await go(page, '/assignments');
       await page.locator('h1').click();

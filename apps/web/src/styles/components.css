@@ -1230,7 +1230,7 @@ details[open] > summary::before {
 .kv {
   margin: 0;
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 6px 16px;
 }
 .kv dt {
@@ -1238,6 +1238,8 @@ details[open] > summary::before {
 }
 .kv dd {
   margin: 0;
+  /* long paths and lists wrap inside the dialog instead of running off its edge */
+  overflow-wrap: anywhere;
 }
 .urg-overdue {
   color: var(--danger);
