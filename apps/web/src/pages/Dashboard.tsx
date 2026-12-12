@@ -134,6 +134,23 @@ export function DashboardPage() {
     useUi.getState().toast(`Task added${p.due ? ` · ${fmtDue(p.due)}` : ''}`);
   };
 
+  const urgClass = (d: (typeof upcoming)[number]) =>
+    d.urgency === 'overdue'
+      ? 'urg-overdue'
+      : d.urgency === 'today'
+        ? 'urg-today'
+        : d.urgency === 'soon'
+          ? 'urg-soon'
+          : 'muted';
+  const urgText = (d: (typeof upcoming)[number]) =>
+    d.urgency === 'overdue'
+      ? `${-d.days}d overdue`
+      : d.urgency === 'today'
+        ? 'Today'
+        : d.days === 1
+          ? 'Tomorrow'
+          : `In ${d.days}d`;
+
   return (
     <>
       <PageHead
@@ -184,128 +201,56 @@ export function DashboardPage() {
           Add
         </button>
       </div>
-      <div className="grid two">
-        <div className="stack">
-          <section className="card">
-            <div className="card-title">
-              <h2>Grades so far</h2>
-              <Link to="/grades" className="small">
-                Open calculator
-              </Link>
-            </div>
-            {isLoading ? (
-              <Skeleton h={120} />
-            ) : (
-              <div className="stack tight">
-                {sg?.classes.map((r) => {
-                  const c = byId.get(r.classId);
-                  return (
-                    <Link
-                      to={`/grades/${r.classId}`}
-                      key={r.classId}
-                      className="row stripe"
-                      style={{
-                        ...classStyle(c?.color),
-                        padding: '8px 12px',
-                        color: 'inherit',
-                        textDecoration: 'none',
-                        borderRadius: 'var(--radius-md)',
-                      }}
-                    >
-                      <GradePill grade={r.grade} size="sm" />
-                      <div className="grow">
-                        <div style={{ fontWeight: 600 }}>{r.name}</div>
-                        <div className="muted small">
-                          {c?.code}
-                          {r.credits != null ? ` · ${r.credits} cr` : ''}
-                        </div>
-                      </div>
-                      <Sparkline points={stats?.trends[r.classId] ?? []} />
-                      <b className="sens" style={{ minWidth: 64, textAlign: 'right' }}>
-                        {r.grade.status === 'graded' ? pct(r.grade.percentRounded) : '—'}
-                      </b>
-                    </Link>
-                  );
-                })}
-                {sg && sg.classes.length === 0 && (
-                  <Empty
-                    title="No classes yet"
-                    action={
-                      <button className="btn primary" onClick={() => dialogs.openClass()}>
-                        Add a class
+      {/* one clear first read: what is due, then today, then how the term is going */}
+      <div className="bento">
+        <section className="card hero-card span-7">
+          <div className="card-title">
+            <h2>Upcoming deadlines</h2>
+            {overdue > 0 && <span className="badge danger">{overdue} overdue</span>}
+          </div>
+          {upcoming.length === 0 ? (
+            <p className="muted">Nothing due. Nice.</p>
+          ) : (
+            <>
+              <button
+                className="hero-title"
+                onClick={() => dialogs.openAssignment({ id: upcoming[0]!.id })}
+              >
+                {upcoming[0]!.title}
+              </button>
+              <div className="row hero-meta">
+                <ClassChip
+                  name={byId.get(upcoming[0]!.classId)?.name ?? ''}
+                  color={byId.get(upcoming[0]!.classId)?.color}
+                  code={byId.get(upcoming[0]!.classId)?.code}
+                />
+                <span className={`small ${urgClass(upcoming[0]!)}`}>{urgText(upcoming[0]!)}</span>
+              </div>
+              {upcoming.length > 1 && (
+                <div className="stack tight hero-list">
+                  {upcoming.slice(1).map((d) => (
+                    <div className="row" key={d.id}>
+                      <ClassChip
+                        name={byId.get(d.classId)?.name ?? ''}
+                        color={byId.get(d.classId)?.color}
+                        code={byId.get(d.classId)?.code}
+                      />
+                      <button
+                        className="btn ghost sm grow"
+                        style={{ justifyContent: 'flex-start', color: 'var(--text)' }}
+                        onClick={() => dialogs.openAssignment({ id: d.id })}
+                      >
+                        {d.title}
                       </button>
-                    }
-                  />
-                )}
-              </div>
-            )}
-          </section>
-          <section className="card stack">
-            <div className="card-title">
-              <h2>GPA</h2>
-              <Link to="/gpa" className="small">
-                Details
-              </Link>
-            </div>
-            <div className="row" style={{ gap: 32 }}>
-              <div>
-                <div className="muted small">Unweighted</div>
-                <div className="grade-big">
-                  <Sens>{fixed(gpa?.cumulative.unweighted.gpa)}</Sens>
+                      <span className={`small ${urgClass(d)}`}>{urgText(d)}</span>
+                    </div>
+                  ))}
                 </div>
-              </div>
-              <div>
-                <div className="muted small">Weighted</div>
-                <div className="grade-big">
-                  <Sens>{fixed(gpa?.cumulative.weighted.gpa)}</Sens>
-                </div>
-              </div>
-            </div>
-            <div className="muted small">
-              Semester average: <Sens>{pct(sg?.averageGrade, 1)}</Sens>
-            </div>
-          </section>
-          <section className="card">
-            <div className="card-title">
-              <h2>Upcoming deadlines</h2>
-              {overdue > 0 && <span className="badge danger">{overdue} overdue</span>}
-            </div>
-            {upcoming.length === 0 ? (
-              <p className="muted">Nothing due. Nice.</p>
-            ) : (
-              <div className="stack tight">
-                {upcoming.map((d) => (
-                  <div className="row" key={d.id}>
-                    <ClassChip
-                      name={byId.get(d.classId)?.name ?? ''}
-                      color={byId.get(d.classId)?.color}
-                      code={byId.get(d.classId)?.code}
-                    />
-                    <button
-                      className="btn ghost sm grow"
-                      style={{ justifyContent: 'flex-start', color: 'var(--text)' }}
-                      onClick={() => dialogs.openAssignment({ id: d.id })}
-                    >
-                      {d.title}
-                    </button>
-                    <span
-                      className={`small ${d.urgency === 'overdue' ? 'urg-overdue' : d.urgency === 'today' ? 'urg-today' : d.urgency === 'soon' ? 'urg-soon' : 'muted'}`}
-                    >
-                      {d.urgency === 'overdue'
-                        ? `${-d.days}d overdue`
-                        : d.urgency === 'today'
-                          ? 'Today'
-                          : d.days === 1
-                            ? 'Tomorrow'
-                            : `In ${d.days}d`}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-        <div className="stack">
+              )}
+            </>
+          )}
+        </section>
+        <div className="stack span-5">
           <section className="card">
             <div className="card-title">
               <h2>Today</h2>
@@ -333,6 +278,7 @@ export function DashboardPage() {
               </div>
             )}
           </section>
+
           <section className="card">
             <div className="card-title">
               <h2>Study this week</h2>
@@ -384,32 +330,116 @@ export function DashboardPage() {
               </div>
             )}
           </section>
-          <section className="card">
-            <div className="card-title">
-              <h2>Open tasks</h2>
-              <Link to="/planner?tab=tasks" className="small">
-                All tasks
-              </Link>
-            </div>
-            {openTasks.length === 0 ? (
-              <p className="muted">All caught up.</p>
-            ) : (
-              <div className="stack tight">
-                {openTasks.map((t) => (
-                  <label className="row check" key={t.id}>
-                    <input
-                      type="checkbox"
-                      checked={t.done}
-                      onChange={() => saveTask.mutate({ id: t.id, data: { done: true } })}
-                      aria-label={`Mark “${t.title}” done`}
-                    />
-                    <span className="grow">{t.title}</span>
-                    {t.date && <span className="muted small">{fmtDue(t.date)}</span>}
-                  </label>
-                ))}
+        </div>
+
+        <section className="card span-4 stack">
+          <div className="card-title">
+            <h2>GPA</h2>
+            <Link to="/gpa" className="small">
+              Details
+            </Link>
+          </div>
+          <div className="row" style={{ gap: 32 }}>
+            <div>
+              <div className="muted small">Unweighted</div>
+              <div className="grade-big">
+                <Sens>{fixed(gpa?.cumulative.unweighted.gpa)}</Sens>
               </div>
-            )}
-          </section>
+            </div>
+            <div>
+              <div className="muted small">Weighted</div>
+              <div className="grade-big">
+                <Sens>{fixed(gpa?.cumulative.weighted.gpa)}</Sens>
+              </div>
+            </div>
+          </div>
+          <div className="muted small">
+            Semester average: <Sens>{pct(sg?.averageGrade, 1)}</Sens>
+          </div>
+        </section>
+
+        <section className="card span-8">
+          <div className="card-title">
+            <h2>Grades so far</h2>
+            <Link to="/grades" className="small">
+              Open calculator
+            </Link>
+          </div>
+          {isLoading ? (
+            <Skeleton h={120} />
+          ) : (
+            <div className="stack tight">
+              {sg?.classes.map((r) => {
+                const c = byId.get(r.classId);
+                return (
+                  <Link
+                    to={`/grades/${r.classId}`}
+                    key={r.classId}
+                    className="row stripe"
+                    style={{
+                      ...classStyle(c?.color),
+                      padding: '8px 12px',
+                      color: 'inherit',
+                      textDecoration: 'none',
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                  >
+                    <GradePill grade={r.grade} size="sm" />
+                    <div className="grow">
+                      <div style={{ fontWeight: 600 }}>{r.name}</div>
+                      <div className="muted small">
+                        {c?.code}
+                        {r.credits != null ? ` · ${r.credits} cr` : ''}
+                      </div>
+                    </div>
+                    <Sparkline points={stats?.trends[r.classId] ?? []} />
+                    <b className="sens" style={{ minWidth: 64, textAlign: 'right' }}>
+                      {r.grade.status === 'graded' ? pct(r.grade.percentRounded) : '—'}
+                    </b>
+                  </Link>
+                );
+              })}
+              {sg && sg.classes.length === 0 && (
+                <Empty
+                  title="No classes yet"
+                  action={
+                    <button className="btn primary" onClick={() => dialogs.openClass()}>
+                      Add a class
+                    </button>
+                  }
+                />
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="card span-6">
+          <div className="card-title">
+            <h2>Open tasks</h2>
+            <Link to="/planner?tab=tasks" className="small">
+              All tasks
+            </Link>
+          </div>
+          {openTasks.length === 0 ? (
+            <p className="muted">All caught up.</p>
+          ) : (
+            <div className="stack tight">
+              {openTasks.map((t) => (
+                <label className="row check" key={t.id}>
+                  <input
+                    type="checkbox"
+                    checked={t.done}
+                    onChange={() => saveTask.mutate({ id: t.id, data: { done: true } })}
+                    aria-label={`Mark “${t.title}” done`}
+                  />
+                  <span className="grow">{t.title}</span>
+                  {t.date && <span className="muted small">{fmtDue(t.date)}</span>}
+                </label>
+              ))}
+            </div>
+          )}
+        </section>
+        <div className="stack span-6">
           {reading.length > 0 && (
             <section className="card stack tight">
               <div className="card-title">

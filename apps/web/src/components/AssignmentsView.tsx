@@ -77,10 +77,15 @@ export function AssignmentsTable({
   items,
   classes,
   showClass = true,
+  selectedId,
+  onSelect,
 }: {
   items: Assignment[];
   classes: ClassEntity[];
   showClass?: boolean;
+  /** With onSelect, a title selects the row (a detail panel shows it) instead of opening the editor. */
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
 }) {
   const dialogs = useDialogs();
   const save = useSaveMutation<Assignment>('assignments');
@@ -106,13 +111,16 @@ export function AssignmentsTable({
           {items.map((a) => {
             const c = byId.get(a.classId);
             return (
-              <tr key={a.id}>
+              <tr key={a.id} data-selected={selectedId === a.id ? 'true' : undefined}>
                 <td>
                   <div className="row tight title-cell">
                     <button
                       className="btn ghost sm"
                       style={{ padding: 0, fontWeight: 600, color: 'var(--text)' }}
-                      onClick={() => dialogs.openAssignment({ id: a.id })}
+                      aria-current={selectedId === a.id ? 'true' : undefined}
+                      onClick={() =>
+                        onSelect ? onSelect(a.id) : dialogs.openAssignment({ id: a.id })
+                      }
                     >
                       {a.title}
                     </button>
@@ -186,6 +194,79 @@ export function AssignmentsTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** The side panel for one assignment: everything about it at a glance, with Edit and Delete. */
+export function AssignmentDetail({
+  a,
+  classes,
+  onClose,
+}: {
+  a: Assignment;
+  classes: ClassEntity[];
+  onClose: () => void;
+}) {
+  const dialogs = useDialogs();
+  const remove = useDeleteWithUndo<Assignment>('assignments', (x) => `“${x.title}”`);
+  const c = classes.find((x) => x.id === a.classId);
+  const weight =
+    a.weight != null ? `${a.weight}%` : a.pointsPossible != null ? `${a.pointsPossible} pts` : '—';
+  return (
+    <aside className="detail card" aria-label={`Details for ${a.title}`}>
+      <div className="row">
+        <span className="muted small grow">Assignment</span>
+        <button className="btn ghost icon sm" aria-label="Close details" onClick={onClose}>
+          <Icon name="x" size={15} />
+        </button>
+      </div>
+      <h2 className="detail-title">{a.title}</h2>
+      {c && <ClassChip name={c.name} color={c.color} code={c.code} />}
+      <dl className="kv detail-kv">
+        <dt>Due</dt>
+        <dd>
+          <DueBadge a={a} />
+        </dd>
+        <dt>Weight</dt>
+        <dd>{weight}</dd>
+        <dt>Score</dt>
+        <dd>
+          <Sens>{a.score ? scoreText(a.score) : '—'}</Sens>
+        </dd>
+        <dt>Status</dt>
+        <dd>{STATUS[a.status] ?? a.status}</dd>
+        <dt>Priority</dt>
+        <dd>{PRI[a.priority] ?? a.priority}</dd>
+        {a.type.length > 0 && (
+          <>
+            <dt>Type</dt>
+            <dd>{a.type.map(typeLabel).join(', ')}</dd>
+          </>
+        )}
+      </dl>
+      {(a.extraCredit || a.excused || a.dropped) && (
+        <div className="row tight">
+          {a.extraCredit && <span className="badge success">Extra credit</span>}
+          {a.excused && <span className="badge warning">Excused</span>}
+          {a.dropped && <span className="badge warning">Dropped</span>}
+        </div>
+      )}
+      {a.quickNotes && <p className="detail-notes">{a.quickNotes}</p>}
+      <div className="row detail-actions">
+        <button className="btn primary grow" onClick={() => dialogs.openAssignment({ id: a.id })}>
+          <Icon name="edit" size={15} /> Edit
+        </button>
+        <button
+          className="btn"
+          onClick={() => {
+            onClose();
+            remove(a);
+          }}
+        >
+          <Icon name="trash" size={15} /> Delete
+        </button>
+      </div>
+    </aside>
   );
 }
 

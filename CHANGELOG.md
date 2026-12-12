@@ -8,6 +8,8 @@
 - **Term card.** The semester picker moved from the top bar to the top of the sidebar and shows the term's dates.
 - **A calmer top bar.** A breadcrumb, one search, a **New** menu (assignment, task, note, class, semester) and a **View options** menu for theme, density and hiding grades. Settings and the command palette still have all of these.
 - Nothing about your data, shortcuts or the native menus changed.
+- **Dashboard.** Upcoming deadlines now lead, with the next one shown large. Today and Study this week sit beside it, then GPA and grades. Same information as before, in a clearer order.
+- **Assignments.** The status filter is a row of chips. In a wide window, clicking an assignment's title opens a side panel with its details, with Edit and Delete (Delete still offers Undo). In a narrower window the title opens the editor as before.
 
 ## 1.6.0 (2026-12-11)
 

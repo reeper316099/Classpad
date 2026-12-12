@@ -2128,3 +2128,133 @@ html.focus-mode .content {
   width: auto;
   max-width: 130px;
 }
+
+/* ---------- dashboard: a bento grid with one hero ---------- */
+/* twelve columns; a card says how many it spans. Under 1100 px everything stacks. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.bento > .span-4 {
+  grid-column: span 4;
+}
+.bento > .span-5 {
+  grid-column: span 5;
+}
+.bento > .span-6 {
+  grid-column: span 6;
+}
+.bento > .span-7 {
+  grid-column: span 7;
+}
+.bento > .span-8 {
+  grid-column: span 8;
+}
+@media (max-width: 1100px) {
+  .bento > * {
+    grid-column: 1 / -1;
+  }
+}
+/* the hero card: a soft accent wash behind the most important thing on the screen */
+.hero-card {
+  background: var(--surface);
+  background: linear-gradient(160deg, var(--accent-tint), var(--surface) 72%);
+  border-color: var(--border-strong);
+}
+.hero-title {
+  display: block;
+  max-width: 100%;
+  margin: 2px 0 var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.hero-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hero-meta {
+  margin-bottom: var(--space-3);
+}
+.hero-list {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- assignments: status chips and the detail panel ---------- */
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 550;
+  cursor: pointer;
+}
+.chip-btn:hover {
+  background: var(--surface-2);
+}
+.chip-btn[aria-pressed='true'] {
+  background: var(--accent-tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+/* the table and its panel: the panel is as wide as it needs and stays in view while the list scrolls */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-4);
+  align-items: start;
+}
+.detail {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.detail-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.detail-kv {
+  margin: 0;
+}
+.detail-notes {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.detail-actions {
+  margin-top: var(--space-2);
+}
+.t tr[data-selected='true'] td {
+  background: var(--accent-tint);
+}
+.t tr[data-selected='true'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}

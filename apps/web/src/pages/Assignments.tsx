@@ -1,6 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AssignmentsBoard, AssignmentsTable } from '../components/AssignmentsView.js';
+import {
+  AssignmentDetail,
+  AssignmentsBoard,
+  AssignmentsTable,
+} from '../components/AssignmentsView.js';
 import { Icon } from '../components/Icon.js';
 import { Empty, PageHead, Skeleton } from '../components/ui.js';
 import { useDialogs } from '../lib/dialogs.js';
@@ -10,7 +14,29 @@ import { parseQuickDate } from '../lib/quickDate.js';
 import { useUi } from '../lib/store.js';
 import type { Assignment } from '../lib/types.js';
 
+/** True when the window is at least this wide. Only chooses between a side panel and the editor dialog. */
+function useMinWidth(px: number): boolean {
+  const q = `(min-width: ${px}px)`;
+  const [on, setOn] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setOn(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, [q]);
+  return on;
+}
+
+const STATUS_FILTERS: [string, string][] = [
+  ['', 'All'],
+  ['not_started', 'Not started'],
+  ['in_progress', 'In progress'],
+  ['complete', 'Complete'],
+];
+
 export function AssignmentsPage() {
+  const wide = useMinWidth(1100);
+  const [selected, setSelected] = useState<string | null>(null);
   const { data: assignments, isLoading } = useAssignments();
   const { data: classes = [] } = useClasses();
   const { semester } = useSelectedSemester();
@@ -55,6 +81,8 @@ export function AssignmentsPage() {
     setQuick('');
     useUi.getState().toast(`Added “${p.title}”${p.due ? ` · due ${fmtDue(p.due)}` : ''}`);
   };
+  // the panel shows only while its assignment is still in the list (a filter or a delete can remove it)
+  const detail = wide && view === 'table' ? (items.find((a) => a.id === selected) ?? null) : null;
   const preview = quick.trim() ? parseQuickDate(quick) : null;
 
   return (
@@ -133,18 +161,18 @@ export function AssignmentsPage() {
             </option>
           ))}
         </select>
-        <select
-          className="select"
-          style={{ width: 'auto' }}
-          aria-label="Filter by status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">Any status</option>
-          <option value="not_started">Not started</option>
-          <option value="in_progress">In progress</option>
-          <option value="complete">Complete</option>
-        </select>
+        <div className="chips" role="group" aria-label="Filter by status">
+          {STATUS_FILTERS.map(([value, label]) => (
+            <button
+              key={value}
+              className="chip-btn"
+              aria-pressed={status === value}
+              onClick={() => setStatus(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <input
           className="input"
           style={{ width: 220 }}
@@ -183,7 +211,17 @@ export function AssignmentsPage() {
       ) : view === 'board' ? (
         <AssignmentsBoard items={items} classes={classes} />
       ) : (
-        <AssignmentsTable items={items} classes={classes} />
+        <div className={detail ? 'split' : undefined}>
+          <AssignmentsTable
+            items={items}
+            classes={classes}
+            selectedId={detail ? selected : undefined}
+            onSelect={wide ? setSelected : undefined}
+          />
+          {detail && (
+            <AssignmentDetail a={detail} classes={classes} onClose={() => setSelected(null)} />
+          )}
+        </div>
       )}
     </>
   );
