@@ -25,6 +25,10 @@ const NAV: [string, string, IconName][] = [
   ['/gpa', 'GPA', 'gpa'],
 ];
 
+const MOD_KEY = /Mac|iPhone|iPad/.test(typeof navigator === 'undefined' ? '' : navigator.platform)
+  ? '⌘'
+  : 'Ctrl';
+
 const SHORTCUTS: [string, string][] = [
   ['Ctrl/⌘ K', 'Command palette'],
   ['/', 'Search'],
@@ -196,12 +200,12 @@ export function Shell() {
             <span className="grow" style={{ textAlign: 'left' }}>
               Search or run a command
             </span>{' '}
-            <kbd>⌘K</kbd>
+            <kbd>{MOD_KEY} K</kbd>
           </button>
           <span className="grow" />
           {lockStatus?.enabled && (
             <button
-              className="btn sm"
+              className="btn"
               onClick={() =>
                 void post('/lock/lock').then(() => qc.invalidateQueries({ queryKey: ['lock'] }))
               }
@@ -212,7 +216,7 @@ export function Shell() {
           )}
           {semesters.length > 0 && (
             <select
-              className="select sm"
+              className="select"
               style={{ width: 'auto' }}
               aria-label="Semester"
               value={semester?.id ?? ''}

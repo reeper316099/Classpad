@@ -15,7 +15,7 @@ import {
 import { get, post } from '../lib/api.js';
 import { fmtDateRange, fmtDuration } from '../lib/dates.js';
 import { useDialogs } from '../lib/dialogs.js';
-import { fixed, fmtTime, pct } from '../lib/format.js';
+import { fixed, fmtDue, fmtTime, pct } from '../lib/format.js';
 import {
   refreshAll,
   useClasses,
@@ -125,7 +125,7 @@ export function DashboardPage() {
       data: { title: p.title, date: p.due ?? null, priority: 'medium' },
     });
     setQuick('');
-    useUi.getState().toast(`Task added${p.due ? ` · ${p.due.replace('T', ' ')}` : ''}`);
+    useUi.getState().toast(`Task added${p.due ? ` · ${fmtDue(p.due)}` : ''}`);
   };
 
   return (
@@ -398,7 +398,7 @@ export function DashboardPage() {
                       aria-label={`Mark “${t.title}” done`}
                     />
                     <span className="grow">{t.title}</span>
-                    {t.date && <span className="muted small">{t.date.slice(5, 10)}</span>}
+                    {t.date && <span className="muted small">{fmtDue(t.date)}</span>}
                   </label>
                 ))}
               </div>

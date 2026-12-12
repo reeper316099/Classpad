@@ -124,6 +124,7 @@
   flex: 1;
 }
 .search-btn {
+  min-height: 36px;
   display: flex;
   align-items: center;
   gap: 10px;
