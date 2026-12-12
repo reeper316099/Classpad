@@ -97,3 +97,46 @@ test('a window under 1100 px skips the panel and opens the editor, as before', a
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('settings: the section list jumps to a card, and every section is still there', async () => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => (location.hash = '#/settings'));
+  const nav = page.getByRole('navigation', { name: 'Settings sections' });
+  await expect(nav).toBeVisible();
+  for (const h of [
+    'Appearance',
+    'Modules',
+    'Privacy & lock',
+    'Calendar & time',
+    'Reminders',
+    'Pomodoro timer',
+    'Grading schemes',
+    'Your data',
+    'About',
+  ]) {
+    await expect(page.getByRole('heading', { name: h, exact: true })).toBeAttached();
+    await expect(nav.getByRole('button', { name: h, exact: true })).toBeVisible();
+  }
+  await nav.getByRole('button', { name: 'About', exact: true }).click();
+  await expect(nav.getByRole('button', { name: 'About', exact: true })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await expect(page.getByRole('heading', { name: 'About', exact: true })).toBeInViewport();
+  // a narrow window drops the list; the cards are still all there
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(nav).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Pomodoro timer' })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+test('grades: classes are chips and switching one changes the workspace', async () => {
+  await page.evaluate(() => (location.hash = '#/grades'));
+  const chips = page.getByRole('group', { name: 'Class', exact: true });
+  const buttons = chips.getByRole('button');
+  expect(await buttons.count()).toBeGreaterThan(1);
+  await expect(buttons.first()).toHaveAttribute('aria-pressed', 'true');
+  await buttons.nth(1).click();
+  await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/#\/grades\/.+/);
+});

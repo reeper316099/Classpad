@@ -2258,3 +2258,53 @@ html.focus-mode .content {
 .t tr[data-selected='true'] td:first-child {
   box-shadow: inset 3px 0 0 var(--accent);
 }
+
+/* Settings: a short list of sections on the left, jumps to the card; hidden when narrow */
+.settings-layout {
+  display: block;
+}
+.settings-nav {
+  display: none;
+}
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.set-sec {
+  scroll-margin-top: 72px;
+}
+@media (min-width: 1000px) {
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: sticky;
+    top: 72px;
+  }
+  .settings-nav button {
+    text-align: left;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .settings-nav button:hover {
+    background: var(--surface-2);
+  }
+  .settings-nav button[aria-current='true'] {
+    background: var(--accent-tint);
+    color: var(--primary);
+    font-weight: 600;
+  }
+}

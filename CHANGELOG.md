@@ -10,6 +10,8 @@
 - Nothing about your data, shortcuts or the native menus changed.
 - **Dashboard.** Upcoming deadlines now lead, with the next one shown large. Today and Study this week sit beside it, then GPA and grades. Same information as before, in a clearer order.
 - **Assignments.** The status filter is a row of chips. In a wide window, clicking an assignment's title opens a side panel with its details, with Edit and Delete (Delete still offers Undo). In a narrower window the title opens the editor as before.
+- **Settings.** A list of sections on the left (in wide windows) jumps straight to Appearance, Modules, Privacy, Calendar, Reminders, Pomodoro, Grading schemes, Your data or About. All the settings are the same.
+- **Grades.** Your classes are chips at the top instead of a dropdown.
 
 ## 1.6.0 (2026-12-11)
 

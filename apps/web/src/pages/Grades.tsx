@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { GradesWorkspace } from '../components/GradesWorkspace.js';
-import { Empty, PageHead } from '../components/ui.js';
+import { Empty, PageHead, classStyle } from '../components/ui.js';
 import { useDialogs } from '../lib/dialogs.js';
 import { useClasses, useSelectedSemester } from '../lib/hooks.js';
 
@@ -31,22 +31,19 @@ export function GradesPage() {
       <PageHead
         title="Grades"
         sub="Current grade, what-if, what you need, and every step of the math"
-        actions={
-          <select
-            className="select"
-            style={{ width: 'auto' }}
-            aria-label="Class"
-            value={current.id}
-            onChange={(e) => nav(`/grades/${e.target.value}`)}
-          >
-            {list.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        }
       />
+      <div className="chips" role="group" aria-label="Class">
+        {list.map((c) => (
+          <button
+            key={c.id}
+            className="chip-btn"
+            aria-pressed={c.id === current.id}
+            onClick={() => nav(`/grades/${c.id}`)}
+          >
+            <span className="dot" style={classStyle(c.color)} /> {c.name}
+          </button>
+        ))}
+      </div>
       <GradesWorkspace classId={current.id} />
     </>
   );
