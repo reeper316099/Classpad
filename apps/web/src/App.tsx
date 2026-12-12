@@ -9,6 +9,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { LockGate, lockKey } from './components/LockGate.js';
 import { Shell } from './components/Shell.js';
 import { ApiError, eventsUrl } from './lib/api.js';
+import { logEvent } from './lib/diagnostics.js';
 import { refreshAll } from './lib/hooks.js';
 import { useUi } from './lib/store.js';
 import { AssignmentsPage } from './pages/Assignments.js';
@@ -44,6 +45,10 @@ const client = new QueryClient({
         void client.invalidateQueries({ queryKey: lockKey });
         return;
       }
+      logEvent(
+        'error',
+        `request failed: ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`,
+      );
       const msg = friendlyError(e);
       if (msg === lastError.msg && Date.now() - lastError.at < 15_000) return;
       lastError = { msg, at: Date.now() };

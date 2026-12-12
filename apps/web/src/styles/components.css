@@ -957,6 +957,13 @@ dialog.dlg[open] {
   flex: none;
 }
 /* an error where content would be: same shape as an empty state, with a red icon */
+.crash-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+}
 .empty.error > svg {
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 12%, var(--surface));

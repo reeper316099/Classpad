@@ -87,6 +87,7 @@ type App struct {
 	atts      *Attachments
 	imports   *ImportService
 	templates *Templates
+	flog      *fileLog
 }
 
 func randomHex(n int) string {
@@ -115,6 +116,7 @@ func NewApp(o AppOptions) (*App, error) {
 		return nil, err
 	}
 	a := &App{Ctx: ctx, Token: token, Lock: NewLockService(ctx, privacy), opts: o, closing: make(chan struct{})}
+	a.flog = &fileLog{dir: o.DataDir}
 	a.atts = NewAttachments(ctx.Store, ctx.Attachments)
 	a.imports = NewImportService(ctx, a.atts)
 	a.templates = NewTemplates(ctx.Store)
@@ -268,6 +270,8 @@ func (a *App) handleError(w http.ResponseWriter, q *request, err error) {
 		a.sendError(w, q.id, he.status, "BAD_REQUEST", he.message, nil)
 		return
 	}
+	// the file log gets the request and the error text, never the body of the request
+	_ = a.flog.write("error", fmt.Sprintf("request %s %s failed: %v", q.r.Method, q.r.URL.Path, err))
 	if a.opts.Log != nil {
 		a.opts.Log("request %s %s failed: %v", q.r.Method, q.r.URL.Path, err)
 	}

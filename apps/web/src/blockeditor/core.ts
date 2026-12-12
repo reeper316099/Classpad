@@ -3,6 +3,8 @@
  * selection, undo history and every editing command; this file loads it and gives it a typed API.
  */
 
+import { logEvent } from '../lib/diagnostics.js';
+
 export type Attrs = Record<string, unknown>;
 export interface TextOp {
   insert: string;
@@ -148,7 +150,7 @@ export class EditorCore {
 
   exec(cmd: Command): Result {
     const r = JSON.parse(this.bridge.exec(this.handle, JSON.stringify(cmd))) as Result;
-    if (r.error) console.warn('editor:', r.error);
+    if (r.error) logEvent('warn', `editor: ${r.error}`);
     return r;
   }
 

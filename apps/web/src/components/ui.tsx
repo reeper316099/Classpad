@@ -329,11 +329,14 @@ export function ErrorState({
   message,
   onRetry,
   details,
+  children,
 }: {
   title?: string;
   message: string;
   onRetry?: () => void;
   details?: string;
+  /** more actions, shown after the standard ones */
+  children?: ReactNode;
 }) {
   const toast = useUi((st) => st.toast);
   return (
@@ -341,7 +344,7 @@ export function ErrorState({
       <Icon name="alert" size={32} />
       <h2>{title}</h2>
       <p style={{ maxWidth: 440 }}>{message}</p>
-      {(onRetry || details) && (
+      {(onRetry || details || children) && (
         <div className="row tight">
           {onRetry && (
             <button className="btn primary" onClick={onRetry}>
@@ -365,6 +368,7 @@ export function ErrorState({
               Copy details
             </button>
           )}
+          {children}
         </div>
       )}
     </div>

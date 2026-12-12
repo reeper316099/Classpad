@@ -903,6 +903,7 @@ func (a *App) registerRoutes() {
 	})
 
 	a.registerStudyGuides()
+	a.registerLog()
 
 	// ---- attachments ----
 	a.add("GET", "/attachments", func(q *request) (any, error) { return applyList(ctx.Attachments.List(), q.query) })

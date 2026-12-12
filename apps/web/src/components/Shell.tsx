@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ErrorBoundary } from './ErrorBoundary.js';
 import { useDialogs } from '../lib/dialogs.js';
 import { useSelectedSemester } from '../lib/hooks.js';
 import { MODULES, isOn } from '../lib/modules.js';
@@ -51,7 +52,8 @@ const SHORTCUTS: [string, string][] = [
 export function Shell() {
   const ui = useUi();
   const nav = useNavigate();
-  const section = useLocation().pathname.split('/')[1] ?? '';
+  const { pathname } = useLocation();
+  const section = pathname.split('/')[1] ?? '';
   const dialogs = useDialogs();
   const { semester, semesters } = useSelectedSemester();
   const qc = useQueryClient();
@@ -256,7 +258,9 @@ export function Shell() {
           </button>
         </header>
         <main className="content" id="main" key={section}>
-          <Outlet />
+          <ErrorBoundary scope="screen" resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <CommandPalette />

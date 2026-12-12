@@ -3,6 +3,8 @@ import '@fontsource-variable/jetbrains-mono';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
+import { ErrorBoundary } from './components/ErrorBoundary.js';
+import { installGlobalErrorLogging } from './lib/diagnostics.js';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/markdown.css';
@@ -16,12 +18,15 @@ import { applyAppearance, useUi } from './lib/store.js';
 onPrefsLoaded(() => {
   void useUi.persist.rehydrate();
 });
+installGlobalErrorLogging();
 void loadPrefs().then((ok) => {
   if (!ok) void useUi.persist.rehydrate(); // locked or offline: fall back to this browser's copy
   applyAppearance(useUi.getState());
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <ErrorBoundary scope="app">
+        <App />
+      </ErrorBoundary>
     </StrictMode>,
   );
 });
