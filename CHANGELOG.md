@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 (2026-12-11)
+
+This release also includes the redesign from the unpublished 1.5.0 draft ("A new look", below).
 
 ### Polish and reliability
 
@@ -46,6 +48,8 @@ A visual refresh of the whole interface. Nothing about how Classpad works change
 - **Small touches:** sections fade in, progress bars fill, checkboxes tick, the logo turns when you point at it. Everything stops if your system asks for reduced motion.
 - **Fixes along the way:** the dashboard's "This week is heavy" banner had no accessible name for screen readers; the Study table's delete button was cut off; chart legends were hard to read; the Grades header chip stretched across the whole card.
 - **Tested:** new checks for contrast, keyboard use, click-target size, window sizes down to 640 px (200% zoom) and motion rules. Windows and Linux appearance has not been tested yet.
+
+## 1.4.0 and earlier
 
 ### Classpad is now one Go program
 
