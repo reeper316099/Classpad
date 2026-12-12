@@ -77,10 +77,10 @@ test('add PDF and HTML study guides to a class and see its storage', async () =>
   const total = await page.locator('.grade-big').innerText();
   expect(total).toMatch(/^\d+ KB$/);
 
-  // removing a guide deletes it and the storage figure drops
+  // deleting a guide and the storage figure drops
   await page.getByRole('tab', { name: 'Study guides' }).click();
   page.once('dialog', (d) => void d.accept());
-  await page.getByRole('button', { name: 'Remove Unit 1 review.pdf' }).click();
+  await page.getByRole('button', { name: 'Delete Unit 1 review.pdf' }).click();
   await expect(page.getByRole('cell', { name: 'Unit 1 review.pdf', exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Settings' }).click();
   await expect(page.getByRole('cell', { name: 'Unit 1 review.pdf', exact: true })).toHaveCount(0);

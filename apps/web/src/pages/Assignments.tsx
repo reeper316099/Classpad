@@ -4,6 +4,7 @@ import { AssignmentsBoard, AssignmentsTable } from '../components/AssignmentsVie
 import { Icon } from '../components/Icon.js';
 import { Empty, PageHead, Skeleton } from '../components/ui.js';
 import { useDialogs } from '../lib/dialogs.js';
+import { fmtDue } from '../lib/format.js';
 import { useAssignments, useClasses, useSaveMutation, useSelectedSemester } from '../lib/hooks.js';
 import { parseQuickDate } from '../lib/quickDate.js';
 import { useUi } from '../lib/store.js';
@@ -48,7 +49,7 @@ export function AssignmentsPage() {
     const p = parseQuickDate(quick);
     await save.mutateAsync({ data: { title: p.title, classId: target, due: p.due ?? null } });
     setQuick('');
-    useUi.getState().toast(`Added “${p.title}”${p.due ? ` · due ${p.due.replace('T', ' ')}` : ''}`);
+    useUi.getState().toast(`Added “${p.title}”${p.due ? ` · due ${fmtDue(p.due)}` : ''}`);
   };
   const preview = quick.trim() ? parseQuickDate(quick) : null;
 

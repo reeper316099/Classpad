@@ -254,13 +254,13 @@ export function SettingsPage() {
             <button
               className="btn danger sm"
               onClick={async () => {
-                if (!confirm('Remove the demo data? Your own data is not touched.')) return;
+                if (!confirm('Delete the demo data? Your own data is not touched.')) return;
                 await del('/demo');
                 await refreshAll(qc);
-                ui.toast('Demo data removed');
+                ui.toast('Demo data deleted');
               }}
             >
-              <Icon name="trash" size={14} /> Remove demo data
+              <Icon name="trash" size={14} /> Delete demo data
             </button>
           </div>
         )}

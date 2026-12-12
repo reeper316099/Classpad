@@ -90,13 +90,17 @@ export function ClassStudyGuidesTab({ c }: { c: ClassEntity }) {
     onError: (e: Error) => toast(e.message),
   });
   const remove = async (a: Attachment) => {
-    if (!confirm(`Remove "${a.filename}" from this class? The file is deleted from Classpad.`))
+    if (
+      !confirm(
+        `Delete "${a.filename}"? The file is deleted from Classpad and cannot be brought back.`,
+      )
+    )
       return;
     try {
       await del(`/classes/${c.id}/study-guides/${a.id}`);
       if (view?.id === a.id) setView(null);
       await refreshAll(qc);
-      toast('Study guide removed');
+      toast('Study guide deleted');
     } catch (e) {
       toast(friendlyError(e));
     }
@@ -180,7 +184,7 @@ export function ClassStudyGuidesTab({ c }: { c: ClassEntity }) {
                       </button>
                       <button
                         className="btn ghost sm"
-                        aria-label={`Remove ${a.filename}`}
+                        aria-label={`Delete ${a.filename}`}
                         onClick={() => void remove(a)}
                       >
                         <Icon name="trash" size={16} />

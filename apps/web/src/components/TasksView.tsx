@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useDialogs } from '../lib/dialogs.js';
-import { urgency } from '../lib/format.js';
+import { fmtDue, urgency } from '../lib/format.js';
 import {
   useAssignments,
   useClasses,
@@ -100,7 +100,7 @@ export function TasksView() {
       },
     });
     setQuick('');
-    useUi.getState().toast(`Added “${p.title}”${p.due ? ` · ${p.due.replace('T', ' ')}` : ''}`);
+    useUi.getState().toast(`Added “${p.title}”${p.due ? ` · ${fmtDue(p.due)}` : ''}`);
   };
   const preview = quick.trim() ? parseQuickDate(quick) : null;
 

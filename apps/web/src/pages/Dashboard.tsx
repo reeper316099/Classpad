@@ -140,10 +140,10 @@ export function DashboardPage() {
         actions={
           <>
             <button className="btn" onClick={() => dialogs.openTask()}>
-              Add task
+              New task
             </button>
             <button className="btn primary" onClick={() => dialogs.openAssignment()}>
-              <Icon name="plus" size={16} /> Add assignment
+              <Icon name="plus" size={16} /> New assignment
             </button>
           </>
         }

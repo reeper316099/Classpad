@@ -2,6 +2,8 @@
  * Words the app says to the user, in one place so they stay consistent.
  *
  * Style guide (the short version; docs/DESIGN.md has the rest):
+ * - "New" opens a dialog for a new thing ("New task"); "Add" puts something into a thing that exists
+ *   ("Add study guide"). A dialog's confirm button repeats its verb ("Add task", "Delete class").
  * - Sentence case for every label, button and heading ("Add assignment", not "Add Assignment").
  * - Buttons are verbs. One verb per idea: **Delete** destroys data; **Remove** takes something out of
  *   a place without destroying it (a tag from a note, a file from a class list); **Clear** empties a field.

@@ -101,6 +101,10 @@ export function scoreText(score: unknown): string {
   return s.possible ? `${s.earned}/${s.possible}` : `${s.earned}`;
 }
 
+/** The GPA level as the class dialog names it ("AP", not "Ap"). */
+export const honorsLabel = (v: string) =>
+  ({ regular: 'Regular', honors: 'Honors', ap: 'AP', ib: 'IB', dual: 'Dual enrollment' })[v] ??
+  typeLabel(v);
 export const typeLabel = (t: string) => t.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 /** 1536 → "2 KB", 5_300_000 → "5.1 MB". Never "0 KB" for a non-empty file. */

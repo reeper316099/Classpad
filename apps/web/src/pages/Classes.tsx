@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon.js';
 import { Empty, GradePill, PageHead, Sens, classStyle } from '../components/ui.js';
 import { get } from '../lib/api.js';
 import { useDialogs } from '../lib/dialogs.js';
-import { DAY_LABEL, fmtTime, pct, typeLabel } from '../lib/format.js';
+import { DAY_LABEL, fmtTime, honorsLabel, pct, typeLabel } from '../lib/format.js';
 import { useAssignments, useClasses, useSelectedSemester } from '../lib/hooks.js';
 import type { SemesterGrades } from '../lib/types.js';
 import { DueBadge } from '../components/AssignmentsView.js';
@@ -237,7 +237,7 @@ export function ClassPage() {
             <dd>{meetingsText(c) || '—'}</dd>
             <dt>GPA level</dt>
             <dd>
-              {typeLabel(String(c.honorsLevel))}
+              {honorsLabel(String(c.honorsLevel))}
               {c.passFail ? ' · pass/fail' : ''}
             </dd>
             {c.quickNotes && (
