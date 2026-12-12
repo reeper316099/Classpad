@@ -123,6 +123,15 @@
 .topbar .grow {
   flex: 1;
 }
+/* a very long semester name is cut with an ellipsis; it must never push the buttons off the screen */
+/* the same for a picker in a page header (Grades, Assignments): it sizes itself, so give it a ceiling */
+.page-head .select {
+  max-width: min(320px, 70vw);
+}
+.topbar .select {
+  max-width: min(260px, 30vw);
+  text-overflow: ellipsis;
+}
 .search-btn {
   min-height: 36px;
   display: flex;
@@ -376,6 +385,13 @@
   background: var(--danger);
   filter: brightness(1.1);
 }
+/* a title shown as a button (dashboard, class page, planner): a very long one wraps instead of pushing the row wider */
+.btn.grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
 .btn.sm {
   min-height: 30px;
   padding: 4px 10px;
@@ -471,6 +487,11 @@
   background-repeat: no-repeat;
 }
 .input.sm,
+/* a picker with a very long option never grows past its row; the text is cut with an ellipsis */
+.select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
 .select.sm {
   min-height: 30px;
   padding: 3px 8px;
@@ -749,6 +770,11 @@ table.t {
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
+/* long unbroken text in a table cell wraps instead of widening the table */
+.t td {
+  overflow-wrap: anywhere;
+}
+
 .t td {
   padding: calc(6px * var(--density)) 14px;
   border-bottom: 1px solid var(--border);

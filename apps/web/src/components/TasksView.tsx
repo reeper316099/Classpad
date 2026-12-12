@@ -91,14 +91,18 @@ export function TasksView() {
   const add = async () => {
     if (!quick.trim()) return;
     const p = parseQuickDate(quick);
-    await save.mutateAsync({
-      data: {
-        title: p.title,
-        date: p.due ?? null,
-        classId: quickClass || classId || null,
-        priority: 'medium',
-      },
-    });
+    try {
+      await save.mutateAsync({
+        data: {
+          title: p.title,
+          date: p.due ?? null,
+          classId: quickClass || classId || null,
+          priority: 'medium',
+        },
+      });
+    } catch {
+      return; // the save already told the user why; what they typed stays in the box
+    }
     setQuick('');
     useUi.getState().toast(`Added “${p.title}”${p.due ? ` · ${fmtDue(p.due)}` : ''}`);
   };

@@ -30,7 +30,7 @@ export function useSaveMutation<T extends { id: string }>(collection: Collection
     mutationFn: ({ id, data }: { id?: string; data: Record<string, unknown> }) =>
       id ? patch<T>(`/${collection}/${id}`, data) : post<T>(`/${collection}`, data),
     onSuccess: () => refreshAll(qc),
-    onError: (e: Error) => useUi.getState().toast(e.message),
+    onError: (e: Error) => useUi.getState().toast(friendlyError(e), { kind: 'error' }),
   });
 }
 

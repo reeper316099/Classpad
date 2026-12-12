@@ -19,6 +19,10 @@ test.afterAll(async () => {
 test('keyboard walkthrough: visible focus, no traps, on every main screen', async () => {
   test.setTimeout(180000);
   ({ app, page } = await launch(dataDir));
+  // every main screen, in both engines, must open without a single console or page error
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.evaluate(() =>
     fetch('/api/v1/demo/load', {
       method: 'POST',
@@ -47,6 +51,9 @@ test('keyboard walkthrough: visible focus, no traps, on every main screen', asyn
   ]) {
     // a fresh load puts the tab order back at the top of the page
     await page.evaluate((h) => (location.hash = h), route);
+    // let the screen finish loading first: reloading while its code is still downloading aborts the
+    // download, and WebKit reports that as "Importing a module script failed" (the app is fine)
+    await page.waitForSelector('h1');
     await page.reload();
     await page.waitForSelector('h1');
     await page.waitForTimeout(400);
@@ -85,4 +92,5 @@ test('keyboard walkthrough: visible focus, no traps, on every main screen', asyn
   }
   console.log('KEYBOARD stops', JSON.stringify(stops));
   expect(problems).toEqual([]);
+  expect(errors).toEqual([]);
 });

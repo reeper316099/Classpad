@@ -47,7 +47,11 @@ export function AssignmentsPage() {
       return;
     }
     const p = parseQuickDate(quick);
-    await save.mutateAsync({ data: { title: p.title, classId: target, due: p.due ?? null } });
+    try {
+      await save.mutateAsync({ data: { title: p.title, classId: target, due: p.due ?? null } });
+    } catch {
+      return; // the save already told the user why; what they typed stays in the box
+    }
     setQuick('');
     useUi.getState().toast(`Added “${p.title}”${p.due ? ` · due ${fmtDue(p.due)}` : ''}`);
   };

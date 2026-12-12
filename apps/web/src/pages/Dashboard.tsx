@@ -123,9 +123,13 @@ export function DashboardPage() {
   const add = async () => {
     if (!quick.trim()) return;
     const p = parseQuickDate(quick);
-    await saveTask.mutateAsync({
-      data: { title: p.title, date: p.due ?? null, priority: 'medium' },
-    });
+    try {
+      await saveTask.mutateAsync({
+        data: { title: p.title, date: p.due ?? null, priority: 'medium' },
+      });
+    } catch {
+      return; // the save already told the user why; what they typed stays in the box
+    }
     setQuick('');
     useUi.getState().toast(`Task added${p.due ? ` · ${fmtDue(p.due)}` : ''}`);
   };
