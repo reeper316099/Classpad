@@ -39,11 +39,9 @@ jobs:
         run: GOOS=js GOARCH=wasm go build -o /dev/null ./cmd/editorwasm
       - run: npm run lint
       - run: npm run typecheck
-      # warnings first: stray colors, off-scale radii, debug leftovers, unlabeled icon buttons.
-      # Remove continue-on-error once it is clean to make it blocking.
+      # stray colors, off-scale radii, debug leftovers, unlabeled icon buttons (see scripts/lint-consistency)
       - name: Consistency lint
         run: go run ./scripts/lint-consistency -strict
-        continue-on-error: true
       # the API answers as recorded (they matched the TypeScript server's, which is now frozen);
       # macOS runs on arm64, where Go may fuse multiply-adds that JavaScript rounds separately
       - name: Go API server gives the recorded answers

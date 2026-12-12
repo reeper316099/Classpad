@@ -48,3 +48,28 @@ Estimated from screenshots and code; "after" is filled in as screens are done.
 | Contacts (empty) | 2           | 3         | 3      | 2         | -    | 3        |
 
 App-wide: forgiveness 2, chrome 2, reliability 1, project finish 2, perceived performance 2 (not measured).
+
+## Rubric scores after
+
+My own estimates from the final screenshots and tests, on the same scale (a different reviewer may score differently).
+"Before" is above. A dash means the axis does not apply.
+
+| Screen           | Consistency | Hierarchy | States | Microcopy | Data | Keyboard |
+| ---------------- | ----------- | --------- | ------ | --------- | ---- | -------- |
+| Welcome          | 3           | 3         | 2      | 3         | -    | 2        |
+| Dashboard        | 3           | 2         | 3      | 3         | 3    | 3        |
+| Class page       | 3           | 2         | 2      | 3         | 3    | 3        |
+| Assignments      | 3           | 3         | 3      | 3         | 3    | 3        |
+| Grades           | 3           | 2         | 2      | 3         | 3    | 3        |
+| Notes            | 2           | 2         | 2      | 2         | 3    | 2        |
+| Study            | 3           | 2         | 3      | 3         | 3    | 3        |
+| Import & export  | 3           | 3         | 2      | 3         | -    | 3        |
+| Contacts (empty) | 3           | 3         | 3      | 3         | -    | 3        |
+
+App-wide: forgiveness 3 (undo, in-app confirms, reset with undo), chrome 3 (About, menu), reliability 2
+(crash screen, log and unhappy-path tests; damaged files are still fixed silently, P-18), project finish 3,
+perceived performance 2 (not measured).
+
+**Not scored higher, on purpose:** Notes stays at 2 on consistency and keyboard (the editor was out of scope
+beyond the table math). No screen is at 3 for states where only the empty state was checked. Nothing was
+seen on Windows or Linux.

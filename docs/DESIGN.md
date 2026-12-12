@@ -59,6 +59,28 @@ cd apps/web && VITE_COMPONENT_GALLERY=1 npx vite build --outDir dist-gallery
 Serve `dist-gallery` and open `#/dev/components`. `node scripts/screenshots.mjs --gallery --web apps/web/dist-gallery`
 captures it.
 
+Every shared component is in `components/ui.tsx` (and `Menu.tsx`, `Icon.tsx`). The ones added for states:
+
+- `confirmAction()` and `ConfirmHost`: the app's own confirmation dialog (`lib/confirm.ts`). Destructive ones are red and focus Cancel.
+- `ErrorState`: what happened, "Try again", "Copy details". `ErrorBoundary` shows it when a screen crashes.
+- `IconButton`: one label is both the accessible name and the tooltip.
+- `SkeletonRows`: loading rows the height of real ones.
+- Toasts have a kind (`info`, `success`, `error`); the last two get an icon and a colored edge, never color alone.
+
+## Copy
+
+The rules live in `apps/web/src/lib/messages.ts`, next to the function that turns errors into sentences.
+In short:
+
+- Sentence case for every label, button and heading.
+- **Delete** destroys data. **Remove** takes something out of a place (a tag, a form row). **Clear** empties a field.
+- **New** opens a dialog for a new thing ("New task"). **Add** puts something into a thing that exists
+  ("Add study guide"). A dialog's confirm button repeats its verb ("Delete class").
+- An error says what happened and what to do. No "Oops", no exclamation marks, no promises it cannot keep.
+- A confirmation names the thing and the consequence ("Delete "Biology 101"? Its assignments are deleted
+  with it.").
+- One date format on screen ("Nov 28", "Nov 28, 4:00 PM"). `scripts/lint-consistency` checks for leftovers.
+
 ## Motion
 
 Short and quiet: 120-220 ms, `transform` and `opacity` only. Nothing animates layout (width,
@@ -126,21 +148,23 @@ supports has not been checked, and none of the three web views has been run on i
 
 ## Known gaps
 
-- Math in note table cells shows the raw `$n$` instead of rendering (a behavior bug, not a styling one).
 - Checkboxes and radios are 16 px.
 - Out-of-month days in the calendar are still faded with opacity (the one remaining faded-text case).
-- Three date formats are used across the app ("Oct 2", "11/15/2026", "Nov 27 4:00 PM").
 - The planner's week view clips the time on narrow event blocks.
+- Dates inside the note editor use the system date picker, so they follow the computer's locale.
+- A damaged data file is restored from a backup or set aside, but the user is not told (ledger P-18).
 
 ## What I'd do next
 
-1. Run the app on Windows (WebView2) and Linux (WebKitGTK) and fix whatever differs.
-2. Measure real frame rate with a performance trace on a slow machine.
-3. One date format everywhere, chosen in Settings.
+1. Run the app on Windows (WebView2) and Linux (WebKitGTK) and fix whatever differs. Nothing here has
+   been seen on either.
+2. Tell the user when a data file was restored or set aside (P-18). It needs a yes, since it adds behavior.
+3. Measure real frame rate and startup on a slow machine.
 4. Larger checkboxes, or a larger label hit area that makes the 16 px box moot.
 5. A status icon (not just text) in the assignments table, so status is scannable at a glance.
 6. Re-flow the planner's narrow event blocks (title first, time on hover or when there is room).
-7. The mockup ideas I left out because they add content, not style: a "this week" panel on the
+7. Make undo faithful: restoring a deleted assignment gives it a new id, so notes that linked to it lose
+   the link. The server would have to accept an id on create.
+8. The mockup ideas I left out because they add content, not style: a "this week" panel on the
    dashboard, "week 10 of 17" in the term header, trend numbers on the grade cards, a grade cutoff
    bar, and reorderable dashboard cards.
-8. Fix math rendering in note table cells.

@@ -21,6 +21,7 @@ export const ABOUT = {
   bundled: [
     ['Inter', 'SIL Open Font License 1.1'],
     ['JetBrains Mono', 'SIL Open Font License 1.1'],
+    ['KaTeX (math)', 'MIT License'],
   ] as const,
 };
 
@@ -49,7 +50,7 @@ export function AboutDialog() {
         <dl className="kv">
           <dt>License</dt>
           <dd>{ABOUT.license}</dd>
-          <dt>Bundled fonts</dt>
+          <dt>Bundled</dt>
           <dd>{ABOUT.bundled.map(([n, l]) => `${n} (${l})`).join(', ')}</dd>
           <dt>Platform</dt>
           <dd>{window.classpad?.platform ?? 'browser'}</dd>

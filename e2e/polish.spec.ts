@@ -21,8 +21,9 @@ test('About shows the name, version, license, links and where the log lives', as
   await page.getByRole('button', { name: 'About Classpad' }).click();
   const dlg = page.getByRole('dialog', { name: 'About Classpad' });
   await expect(dlg).toBeVisible();
-  await expect(dlg.getByText('MIT License')).toBeVisible();
+  await expect(dlg.getByText('MIT License', { exact: true })).toBeVisible();
   await expect(dlg.getByText('Inter (SIL Open Font License 1.1)', { exact: false })).toBeVisible();
+  await expect(dlg.getByText('KaTeX (math) (MIT License)')).toBeVisible();
   await expect(dlg.getByRole('link', { name: 'Third-party licenses' })).toHaveAttribute(
     'href',
     /THIRD-PARTY-LICENSES\.md$/,

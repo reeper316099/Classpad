@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Polish and reliability
+
+A pass over the whole app for consistency, wording and what happens when things go wrong. The checks and the list of every finding are in [docs/POLISH-LEDGER.md](docs/POLISH-LEDGER.md).
+
+- **Confirmations are inside the app.** All seven system pop-ups are replaced by a dialog that names the thing and what will happen, with a button that repeats the verb. Dangerous ones are red and start on Cancel.
+- **Undo for study sessions**, like tasks and assignments. Undo puts the content back; the restored item gets a new id and creation time.
+- **A calm crash screen.** If a screen fails to draw you get "Try again", "Go to the dashboard" and "Copy details" instead of a blank window. The rest of the app keeps working.
+- **A local problem log** in your data folder (`logs/classpad.log`, three files of up to 512 KB). It is never sent anywhere and never holds what you wrote.
+- **About Classpad:** version, license, bundled fonts and math library, links, and where the log is. Under Help on Windows and Linux, in the app menu on macOS, and in Settings.
+- **Reset to defaults** for Appearance, Calendar and time, Reminders and Pomodoro, with Undo. It never touches your data.
+- **Math in note tables** is drawn as math until you click into the cell.
+- **Plain-words errors.** Failed saves and loads say what happened and what to do, not "Failed to fetch". A failed quick-add keeps what you typed.
+- **Consistent wording and dates.** Delete is for data that is destroyed, Remove for taking something out of a place. "New" opens a dialog, "Add" puts something into something. One date format everywhere. "GPA level: AP", not "Ap".
+- **Calmer screens.** Welcome suggests one first step. Import and export buttons are grouped by purpose. No "People 0" card above an empty contacts list. Top-bar controls line up.
+- **Long names no longer break layouts** (semester pickers, titles, table cells).
+- **Tested:** every screen opens empty without errors, at 200% zoom, with very long names, and when a request fails. Any console error in the keyboard walkthrough now fails the test.
+- **Fixed:** the licenses file left out KaTeX (the math library).
+
 ### A more professional look
 
 A second pass on the visual design. Nothing about how Classpad works changed. Details are in [docs/DESIGN.md](docs/DESIGN.md).
