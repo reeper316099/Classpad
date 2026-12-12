@@ -5,6 +5,7 @@ import { MODULES } from '../lib/modules.js';
 import { useUi } from '../lib/store.js';
 import { Field } from './ui.js';
 import { lockKey, useLockStatus, type LockStatus } from './LockGate.js';
+import { friendlyError } from '../lib/messages.js';
 
 const LABELS: Record<string, string> = {
   notes: 'Notes',
@@ -76,7 +77,7 @@ export function PrivacySettings() {
     try {
       done(await fn(), msg);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     } finally {
       setBusy(false);
     }

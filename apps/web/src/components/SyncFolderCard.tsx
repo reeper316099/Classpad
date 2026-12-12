@@ -2,6 +2,7 @@ import { getPref, setPref } from '../lib/prefs.js';
 import { useState } from 'react';
 import { ApiError, post } from '../lib/api.js';
 import { useUi } from '../lib/store.js';
+import { friendlyError } from '../lib/messages.js';
 
 const KEY = 'classpad.syncDir';
 const read = () => {
@@ -45,7 +46,7 @@ export function SyncFolderCard() {
     } catch (e) {
       if (e instanceof ApiError && e.code === 'NEEDS_ACK') {
         if (confirm(`${e.message}\n\nExport anyway?`)) return void (await run(true));
-      } else setErr((e as Error).message);
+      } else setErr(friendlyError(e));
     } finally {
       setBusy(false);
     }

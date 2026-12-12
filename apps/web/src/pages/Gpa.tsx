@@ -137,7 +137,7 @@ export function GpaPage() {
                       contentStyle={{
                         background: 'var(--surface-solid)',
                         border: '1px solid var(--border-strong)',
-                        borderRadius: 10,
+                        borderRadius: 'var(--radius-md)',
                       }}
                     />
                     <Legend />

@@ -22,6 +22,7 @@ import {
 import { outline, wordStats } from '../lib/notes.js';
 import { useUi } from '../lib/store.js';
 import type { ClassEntity, Note, SearchHit } from '../lib/types.js';
+import { friendlyError } from '../lib/messages.js';
 
 const PdfViewer = lazy(() =>
   import('../components/PdfViewer.js').then((m) => ({ default: m.PdfViewer })),
@@ -367,7 +368,7 @@ function NoteEditor({
     } catch (e) {
       dirty.current = true;
       setStatus('error');
-      useUi.getState().toast(`Could not save: ${(e as Error).message}`);
+      useUi.getState().toast(`Could not save. ${friendlyError(e)}`);
     }
   }, [note.id, qc]);
   const change = (p: Partial<Draft>) => {

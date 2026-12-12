@@ -12,6 +12,7 @@ import { useUi } from '../lib/store.js';
 import type { Page } from '../lib/types.js';
 import { ModuleOff } from './Module.js';
 import { MODULES } from '../lib/modules.js';
+import { friendlyError } from '../lib/messages.js';
 
 const MOODS = [
   'happy',
@@ -175,7 +176,7 @@ function EntryDialog({
       await onSaved();
       onClose();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     }
   };
   const remove = async () => {

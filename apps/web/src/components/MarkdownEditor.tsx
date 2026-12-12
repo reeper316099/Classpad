@@ -15,6 +15,7 @@ import { editorActions, slashMenu } from '../editor/slash.js';
 import { uploadForMarkdown } from '../lib/attachments.js';
 import { slugHeading } from './Markdown.js';
 import { useUi } from '../lib/store.js';
+import { friendlyError } from '../lib/messages.js';
 
 export interface EditorHandle {
   /** Wrap the selection (or insert the pair) e.g. wrap('**') or wrap('$', '$'). */
@@ -181,7 +182,7 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
           const atLineStart = v.state.doc.lineAt(head).from === head;
           v.dispatch(v.state.replaceSelection((atLineStart ? '' : '\n\n') + md + '\n'));
         } catch (e) {
-          toast(`Could not add ${f.name || 'file'}: ${(e as Error).message}`);
+          toast(`Could not add ${f.name || 'file'}. ${friendlyError(e)}`);
         }
       }
     };

@@ -8,6 +8,7 @@ import { fmtBytes } from '../lib/format.js';
 import { refreshAll } from '../lib/hooks.js';
 import { useUi } from '../lib/store.js';
 import type { Attachment, ClassEntity, Page } from '../lib/types.js';
+import { friendlyError } from '../lib/messages.js';
 
 const PdfViewer = lazy(() => import('./PdfViewer.js').then((m) => ({ default: m.PdfViewer })));
 
@@ -79,7 +80,7 @@ export function ClassStudyGuidesTab({ c }: { c: ClassEntity }) {
             dataBase64: toBase64(await f.arrayBuffer()),
           });
         } catch (e) {
-          failed.push(`${f.name}: ${(e as Error).message}`);
+          failed.push(`${f.name}. ${friendlyError(e)}`);
         }
       }
       await refreshAll(qc);
@@ -97,7 +98,7 @@ export function ClassStudyGuidesTab({ c }: { c: ClassEntity }) {
       await refreshAll(qc);
       toast('Study guide removed');
     } catch (e) {
-      toast((e as Error).message);
+      toast(friendlyError(e));
     }
   };
   const download = async (a: Attachment) => {

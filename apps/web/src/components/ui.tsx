@@ -9,13 +9,13 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { classTokens } from '../lib/color.js';
+import { DEFAULT_ACCENT, classTokens } from '../lib/color.js';
 import { pct } from '../lib/format.js';
 import type { GradeResult, Step } from '../lib/types.js';
 import { Icon } from './Icon.js';
 
 export const classStyle = (color: string | undefined): CSSProperties =>
-  classTokens(color ?? '#6366f1') as CSSProperties;
+  classTokens(color ?? DEFAULT_ACCENT) as CSSProperties;
 
 export function ClassChip({ name, color, code }: { name: string; color?: string; code?: string }) {
   return (

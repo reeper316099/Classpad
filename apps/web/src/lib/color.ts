@@ -72,6 +72,9 @@ export function accentTokens(accent: string): Record<string, string> {
 export const onColor = (bg: string): string =>
   contrast('#ffffff', bg) >= 4.5 ? '#ffffff' : '#10121c';
 
+/** The accent a fresh install starts with (the first swatch). */
+export const DEFAULT_ACCENT = '#6366f1';
+
 export const ACCENTS = [
   { name: 'Indigo', hex: '#6366f1' },
   { name: 'Violet', hex: '#8b5cf6' },

@@ -20,6 +20,7 @@ import { NewNoteDialog } from './NoteDialogs.js';
 import { TaskDialog } from './TaskDialog.js';
 import { Dialog, Field } from './ui.js';
 import { GradingSetup } from './GradingSetup.js';
+import { friendlyError } from '../lib/messages.js';
 
 const CLASS_TYPES = [
   'core',
@@ -143,7 +144,7 @@ function AssignmentDialog() {
       await save.mutateAsync({ id: st.id, data });
       close();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     }
   };
 
@@ -460,7 +461,7 @@ function ClassDialog() {
       close();
       if (!st.id) nav(`/classes/${saved.id}`);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     }
   };
   const remove = async () => {
@@ -732,7 +733,7 @@ function SemesterDialog() {
       });
       close();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     }
   };
   return (

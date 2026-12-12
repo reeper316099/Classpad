@@ -22,6 +22,7 @@ import {
 } from './core.js';
 import { Renderer, hasText, offsetIn, textLength } from './render.js';
 import { CALLOUT_ICONS, TURN_ITEMS, filterItems, itemOf, type BlockItem } from './items.js';
+import { friendlyError } from '../lib/messages.js';
 
 export interface BlockEditorHandle {
   wrap(before: string, after?: string): void;
@@ -299,7 +300,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, Props>(function BlockEd
         const md = await uploadForMarkdown(f);
         run({ name: 'paste', markdown: md });
       } catch (e) {
-        toast(`Could not add the image: ${(e as Error).message}`);
+        toast(`Could not add the image. ${friendlyError(e)}`);
       }
     };
     input.click();

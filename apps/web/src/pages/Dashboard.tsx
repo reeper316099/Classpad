@@ -203,7 +203,7 @@ export function DashboardPage() {
                         padding: '8px 12px',
                         color: 'inherit',
                         textDecoration: 'none',
-                        borderRadius: 10,
+                        borderRadius: 'var(--radius-md)',
                       }}
                     >
                       <GradePill grade={r.grade} size="sm" />

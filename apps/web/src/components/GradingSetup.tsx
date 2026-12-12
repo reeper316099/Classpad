@@ -6,6 +6,7 @@ import { refreshAll, useAssignments, useClasses } from '../lib/hooks.js';
 import { useUi } from '../lib/store.js';
 import type { GradingScheme } from '../lib/types.js';
 import { Dialog } from './ui.js';
+import { friendlyError } from '../lib/messages.js';
 
 type Method = 'assignment_weights' | 'category_weights' | 'points';
 interface Row {
@@ -178,7 +179,7 @@ export function GradingSetup() {
       toast('Grading saved');
       close();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     } finally {
       setBusy(false);
     }

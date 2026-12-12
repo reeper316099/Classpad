@@ -12,6 +12,7 @@ import { MODULES, isOn } from '../lib/modules.js';
 import { useUi } from '../lib/store.js';
 import type { Attachment, ClassEntity, Page } from '../lib/types.js';
 import { ModuleDialog } from '../pages/Module.js';
+import { friendlyError } from '../lib/messages.js';
 
 const PdfViewer = lazy(() => import('./PdfViewer.js').then((m) => ({ default: m.PdfViewer })));
 
@@ -252,7 +253,7 @@ export function ClassFilesTab({ c }: { c: ClassEntity }) {
       await refreshAll(qc);
       toast('Syllabus saved');
     } catch (e) {
-      toast((e as Error).message);
+      toast(friendlyError(e));
     }
   };
 

@@ -28,6 +28,7 @@ import {
 } from '../lib/modules.js';
 import { useUi } from '../lib/store.js';
 import type { ClassEntity, Page } from '../lib/types.js';
+import { friendlyError } from '../lib/messages.js';
 
 type Item = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -351,7 +352,7 @@ export function ModuleDialog({
       await refreshAll(qc);
       onClose();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     }
   };
   return (

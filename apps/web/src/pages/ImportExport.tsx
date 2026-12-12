@@ -7,6 +7,7 @@ import { download, get, openInTab, post, postBinary } from '../lib/api.js';
 import { refreshAll } from '../lib/hooks.js';
 import { useUi } from '../lib/store.js';
 import type { ImportSummary } from '../lib/types.js';
+import { friendlyError } from '../lib/messages.js';
 
 type Kind = 'notion' | 'markdown' | 'csv' | 'gradebook' | 'ics' | 'json';
 const KINDS: [Kind, string, string][] = [
@@ -87,7 +88,7 @@ export function ImportExportPage() {
     try {
       await f();
     } catch (e) {
-      toast((e as Error).message);
+      toast(friendlyError(e));
     } finally {
       setBusy(false);
     }

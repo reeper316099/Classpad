@@ -8,6 +8,7 @@ import { refreshAll, useClasses, useNotes, useSelectedSemester } from '../lib/ho
 import { applyTemplate, fuzzy } from '../lib/notes.js';
 import type { Note } from '../lib/types.js';
 import { Dialog, Field } from './ui.js';
+import { friendlyError } from '../lib/messages.js';
 
 export interface NoteTemplate {
   id: string;
@@ -63,7 +64,7 @@ export function NewNoteDialog() {
       close();
       nav(`/notes/${n.id}`);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     } finally {
       setBusy(false);
     }

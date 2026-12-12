@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { prefStorage } from './prefs.js';
 import { setHour12Default } from './format.js';
-import { accentTokens } from './color.js';
+import { DEFAULT_ACCENT, accentTokens } from './color.js';
 import { DEFAULT_POMODORO, type PomodoroConfig } from './pomodoro.js';
 
 export type Theme = 'system' | 'light' | 'dark';
@@ -64,7 +64,7 @@ export const useUi = create<UiState>()(
   persist(
     (set, get) => ({
       theme: 'system',
-      accent: '#6366f1',
+      accent: DEFAULT_ACCENT,
       density: 'comfortable',
       hideGrades: false,
       semesterId: null,

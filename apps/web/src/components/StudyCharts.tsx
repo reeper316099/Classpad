@@ -16,7 +16,7 @@ import type { ClassEntity } from '../lib/types.js';
 const tip = {
   background: 'var(--surface-solid)',
   border: '1px solid var(--border-strong)',
-  borderRadius: 10,
+  borderRadius: 'var(--radius-md)',
 };
 
 export function StudyCharts({ stats, classes }: { stats: Stats; classes: ClassEntity[] }) {

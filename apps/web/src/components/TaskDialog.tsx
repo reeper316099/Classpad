@@ -3,6 +3,7 @@ import { useDialogs } from '../lib/dialogs.js';
 import { useAssignments, useClasses, useSaveMutation, useTasks } from '../lib/hooks.js';
 import type { Task } from '../lib/types.js';
 import { Dialog, Field } from './ui.js';
+import { friendlyError } from '../lib/messages.js';
 
 export function TaskDialog() {
   const { task: st, close } = useDialogs();
@@ -65,7 +66,7 @@ export function TaskDialog() {
       });
       close();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     }
   };
 

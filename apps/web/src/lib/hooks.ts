@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { del, get, patch, post } from './api.js';
 import type { Assignment, ClassEntity, Note, Page, Reading, Semester, Task } from './types.js';
 import { useUi } from './store.js';
+import { friendlyError } from './messages.js';
 
 export type Collection = 'semesters' | 'classes' | 'assignments' | 'tasks' | 'readings' | 'notes';
 
@@ -42,7 +43,7 @@ export function useDeleteWithUndo<T extends { id: string }>(
     try {
       await del(`/${collection}/${item.id}`);
     } catch (e) {
-      useUi.getState().toast((e as Error).message);
+      useUi.getState().toast(friendlyError(e));
       return;
     }
     await refreshAll(qc);

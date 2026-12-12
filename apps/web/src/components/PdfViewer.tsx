@@ -2,6 +2,8 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs
 import { useEffect, useRef, useState } from 'react';
 import { attachmentBytes } from '../lib/attachments.js';
 import { Icon } from './Icon.js';
+import { ApiError } from '../lib/api.js';
+import { friendlyError } from '../lib/messages.js';
 
 /** Bundled pdf.js (no CDN). Loaded lazily the first time a PDF is opened. */
 export function PdfViewer({
@@ -39,7 +41,12 @@ export function PdfViewer({
         const loaded = await task.promise;
         if (live) setDoc(loaded);
       } catch (e) {
-        if (live) setError((e as Error).message || 'Could not open this PDF');
+        if (live)
+          setError(
+            e instanceof ApiError
+              ? friendlyError(e)
+              : 'Could not open this PDF. The file may be damaged.',
+          );
       }
     })();
     return () => {

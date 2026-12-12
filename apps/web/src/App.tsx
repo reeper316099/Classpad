@@ -22,6 +22,7 @@ import { ImportExportPage } from './pages/ImportExport.js';
 import { NotesPage } from './pages/Notes.js';
 import { PlannerPage } from './pages/Planner.js';
 import { SettingsPage } from './pages/Settings.js';
+import { friendlyError } from './lib/messages.js';
 
 // the chart library is only needed on the GPA page
 const StudyPage = lazy(() => import('./pages/Study.js').then((m) => ({ default: m.StudyPage })));
@@ -43,10 +44,10 @@ const client = new QueryClient({
         void client.invalidateQueries({ queryKey: lockKey });
         return;
       }
-      const msg = (e as Error).message || 'Request failed';
+      const msg = friendlyError(e);
       if (msg === lastError.msg && Date.now() - lastError.at < 15_000) return;
       lastError = { msg, at: Date.now() };
-      useUi.getState().toast(`Something went wrong: ${msg}`, { ms: 8000 });
+      useUi.getState().toast(msg, { ms: 8000 });
     },
   }),
   defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } },

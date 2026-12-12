@@ -15,6 +15,7 @@ import {
   type TimerState,
 } from './pomodoro.js';
 import { useUi } from './store.js';
+import { friendlyError } from './messages.js';
 
 export interface Link {
   classId?: string;
@@ -128,7 +129,7 @@ export function usePomodoro() {
         if ((e as { code?: string }).code === 'ALREADY_RUNNING') {
           serverOn.current = true;
           saveServerOn(true);
-        } else useUi.getState().toast(`Timer not logged: ${(e as Error).message}`);
+        } else useUi.getState().toast(`Timer not logged. ${friendlyError(e)}`);
       }
       void qc.invalidateQueries({ queryKey: ['study-active'] });
     },
