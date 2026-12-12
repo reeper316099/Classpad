@@ -112,6 +112,28 @@ transition or keyframe touches a layout property.
 - **Screen readers**: `e2e` runs axe on the main screens in both themes: no serious or critical
   violations.
 
+## The structural redesign (after 1.6.0)
+
+Layout and navigation only: the Slate palette, fonts and every behavior and data file are unchanged.
+The feature-by-feature record (before, now, which test covers it) is in
+[redesign/PARITY.md](redesign/PARITY.md).
+
+- **Shell** (`components/Shell.tsx`): grouped sidebar (daily screens, **Courses**, a closable
+  **Library** group for the optional modules), a term card with the semester picker, a collapsible
+  icon rail, and a top bar with a breadcrumb, one search, a **New** menu and a **View options** menu.
+  Layout-critical rules (the rail under 860 px) are pure CSS media queries; JavaScript only stores
+  the user's choice (`sidebarCollapsed`, `libraryOpen`, in the existing preferences blob).
+- **Dashboard**: a 12-column grid with upcoming deadlines as the lead card.
+- **Assignments**: status chips, and in windows 1100 px or wider a detail panel beside the table.
+- **Settings and Import & export**: a section list on the left (`components/SectionNav.tsx`, 1000 px
+  and wider) that jumps to each card. Narrower, the page is the same single column as before.
+- **Grades**: classes as chips instead of a dropdown.
+- Left as they were: Notes, Planner, Study, Classes, the Class page, GPA and the optional modules.
+  Each already had its own structure and the new shell and cards apply to them.
+
+Build size against the 1.6.0 baseline: main script 428 KB gzip (was 443 KB), CSS 89.5 KB raw (was
+86 KB), whole build 25.5 MB (was 25 MB). Startup time was not re-measured after this change.
+
 ## Checking a design change
 
 ```bash
