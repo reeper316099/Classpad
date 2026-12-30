@@ -91,11 +91,14 @@ type importSession struct {
 	preview *importers.ImportPreview
 	archive importers.Archive
 	backup  *jsv.Obj // the parsed backup, key order kept
+	canvas  *canvasRequest
 	at      time.Time
 }
 
 type PreviewInput struct {
-	Kind         string // notion, csv, ics, markdown, json
+	Kind         string // notion, csv, ics, markdown, json, canvas
+	ClassID      string // canvas: the class the page belongs to ("" = find it)
+	UseGrading   *bool  // canvas: take over weights and drop rules (default yes)
 	Data         []byte
 	Text         *string
 	Collection   string
@@ -130,6 +133,7 @@ func (s *ImportService) Preview(in PreviewInput) (*jsv.Obj, error) {
 	var preview *importers.ImportPreview
 	var archive importers.Archive
 	var backup *jsv.Obj
+	var canvas *canvasRequest
 	err := func() error {
 		switch {
 		case in.Kind == "notion" || in.Kind == "markdown":
@@ -146,6 +150,16 @@ func (s *ImportService) Preview(in PreviewInput) (*jsv.Obj, error) {
 			} else {
 				preview = importers.PreviewMarkdownFolder(a)
 			}
+		case in.Kind == "canvas":
+			page, err := importers.ParseCanvas(in.text())
+			if err != nil {
+				return err
+			}
+			canvas = &canvasRequest{page: page, classID: in.ClassID, useGrading: in.UseGrading == nil || *in.UseGrading}
+			if canvas.classID == "" {
+				canvas.classID = detectClass(page.Course, s.ctx.Classes.List())
+			}
+			preview = emptyPreview("canvas")
 		case in.Kind == "csv" && in.PluginID != "":
 			p, err := FindPlugin(s.ctx.Store, in.PluginID)
 			if err != nil {
@@ -186,9 +200,16 @@ func (s *ImportService) Preview(in PreviewInput) (*jsv.Obj, error) {
 		}
 		return nil, apiErr(422, "BAD_INPUT", err.Error())
 	}
+	var canvasOut *jsv.Obj
+	if canvas != nil {
+		var err error
+		if canvasOut, err = s.ctx.canvasSummary(canvas); err != nil {
+			return nil, err
+		}
+	}
 	id := NewID()
 	s.mu.Lock()
-	s.sessions = append(s.sessions, &importSession{id: id, kind: in.Kind, preview: preview, archive: archive, backup: backup, at: Now()})
+	s.sessions = append(s.sessions, &importSession{id: id, kind: in.Kind, preview: preview, archive: archive, backup: backup, canvas: canvas, at: Now()})
 	// the Map loop: drop the oldest while more than five are kept, and any older than an hour
 	kept := s.sessions[:0]
 	size := len(s.sessions)
@@ -206,16 +227,23 @@ func (s *ImportService) Preview(in PreviewInput) (*jsv.Obj, error) {
 	for _, k := range sum.Keys() {
 		out.Set(k, sum.Get(k))
 	}
+	if canvasOut != nil {
+		out.Set("canvas", canvasOut)
+	}
 	return out, nil
 }
 
-func backupPreview(b *importers.Backup) *importers.ImportPreview {
-	p := &importers.ImportPreview{Source: "json", Semesters: []importers.DraftSemester{}, Classes: []importers.DraftClass{},
+func emptyPreview(source string) *importers.ImportPreview {
+	return &importers.ImportPreview{Source: source, Semesters: []importers.DraftSemester{}, Classes: []importers.DraftClass{},
 		Assignments: []importers.DraftAssignment{}, Tasks: []importers.DraftTask{}, Readings: []importers.DraftReading{},
 		Notes: []importers.DraftNote{}, Journal: []importers.DraftJournal{}, Contacts: []importers.DraftContact{},
 		Jobs: []importers.DraftJob{}, Budget: []importers.DraftBudget{}, Templates: []importers.DraftTemplate{},
 		Attachments: []importers.AttachmentRef{}, Skipped: []importers.SkippedGroup{}, Mapping: []importers.MappingEntry{},
 		Warnings: []importers.Warning{}, Validation: []importers.ValidationRow{}}
+}
+
+func backupPreview(b *importers.Backup) *importers.ImportPreview {
+	p := emptyPreview("json")
 	when := b.ExportedAt
 	if when == "" {
 		when = "unknown date"
@@ -352,7 +380,12 @@ func (s *ImportService) Commit(previewID, strategy string) (*jsv.Obj, error) {
 		return nil, err
 	}
 	var err error
-	if sess.backup != nil {
+	if sess.canvas != nil {
+		if sess.canvas.classID == "" {
+			return nil, apiErr(422, "BAD_INPUT", "choose a class for this page")
+		}
+		err = s.commitCanvas(sess.canvas, m)
+	} else if sess.backup != nil {
 		err = s.restoreBackup(sess.backup, strategy, m)
 	} else {
 		err = s.commitDrafts(sess, strategy, m)
@@ -1044,6 +1077,11 @@ func (s *ImportService) Undo(importID string) (*jsv.Obj, error) {
 					return nil, err
 				}
 			}
+		}
+	}
+	if saved := mo.ObjAt("scheme"); saved != nil {
+		if err := s.undoScheme(saved); err != nil {
+			return nil, err
 		}
 	}
 	if cfg := mo.ObjAt("config"); cfg != nil {

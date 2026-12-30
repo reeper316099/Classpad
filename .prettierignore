@@ -17,3 +17,4 @@ packages/jsonstore
 packages/importers
 packages/server
 scratch
+fixtures/synthetic/canvas-grades.html

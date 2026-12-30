@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import { CanvasPreview, CanvasSteps } from '../components/CanvasImport.js';
 import { Icon } from '../components/Icon.js';
 import { SyncFolderCard } from '../components/SyncFolderCard.js';
 import { Sec, SectionLayout } from '../components/SectionNav.js';
@@ -10,12 +11,13 @@ import { useUi } from '../lib/store.js';
 import type { ImportSummary } from '../lib/types.js';
 import { friendlyError } from '../lib/messages.js';
 
-type Kind = 'notion' | 'markdown' | 'csv' | 'gradebook' | 'ics' | 'json';
+type Kind = 'canvas' | 'notion' | 'markdown' | 'csv' | 'gradebook' | 'ics' | 'json';
 const KINDS: [Kind, string, string][] = [
   ['notion', 'Notion export (.zip)', '.zip'],
   ['markdown', 'Markdown folder (.zip)', '.zip'],
   ['csv', 'CSV spreadsheet', '.csv'],
   ['gradebook', 'Gradebook CSV (LMS export)', '.csv'],
+  ['canvas', 'Canvas grades page (.html)', '.html,.htm'],
   ['ics', 'Calendar (.ics)', '.ics'],
   ['json', 'Classpad backup (.json)', '.json'],
 ];
@@ -58,6 +60,7 @@ export function ImportExportPage() {
   const qc = useQueryClient();
   const toast = useUi((s) => s.toast);
   const file = useRef<HTMLInputElement>(null);
+  const canvasText = useRef('');
   const [kind, setKind] = useState<Kind>('notion');
   const [collection, setCollection] = useState('assignments');
   const [csvAs, setIcsAs] = useState<'tasks' | 'assignments'>('tasks');
@@ -77,11 +80,11 @@ export function ImportExportPage() {
     queryFn: () => get<PluginList>('/plugins'),
     enabled: kind === 'gradebook',
   });
-  const { data: classNames = [] } = useQuery({
-    queryKey: ['class-names'],
+  const { data: classes = [] } = useQuery({
+    queryKey: ['import-classes'],
     queryFn: async () =>
-      (await get<{ items: { name: string }[] }>('/classes?limit=500')).items.map((c) => c.name),
-    enabled: kind === 'gradebook',
+      (await get<{ items: { id: string; name: string }[] }>('/classes?limit=500')).items,
+    enabled: kind === 'gradebook' || kind === 'canvas',
   });
 
   const guard = async (f: () => Promise<void>) => {
@@ -94,11 +97,23 @@ export function ImportExportPage() {
       setBusy(false);
     }
   };
+  const previewCanvas = async (classId?: string, useGrading?: boolean) =>
+    setSum(
+      await post<ImportSummary>('/import/preview', {
+        kind: 'canvas',
+        text: canvasText.current,
+        classId: classId || undefined,
+        useGrading,
+      }),
+    );
   const preview = (f: File) =>
     guard(async () => {
       setDone(null);
       const isZip = kind === 'notion' || kind === 'markdown';
-      if (isZip) setSum(await postBinary<ImportSummary>(`/import/preview?kind=${kind}`, f));
+      if (kind === 'canvas') {
+        canvasText.current = await f.text();
+        await previewCanvas();
+      } else if (isZip) setSum(await postBinary<ImportSummary>(`/import/preview?kind=${kind}`, f));
       else
         setSum(
           await post<ImportSummary>('/import/preview', {
@@ -220,8 +235,8 @@ export function ImportExportPage() {
                     onChange={(e) => setClassName(e.target.value)}
                   />
                   <datalist id="class-names">
-                    {classNames.map((n) => (
-                      <option key={n} value={n} />
+                    {classes.map((c) => (
+                      <option key={c.id} value={c.name} />
                     ))}
                   </datalist>
                 </>
@@ -265,6 +280,7 @@ export function ImportExportPage() {
                 here. The file is read on this computer and never uploaded.
               </p>
             )}
+            {kind === 'canvas' && <CanvasSteps />}
           </section>
         </Sec>
 
@@ -272,6 +288,14 @@ export function ImportExportPage() {
           <Sec id="preview">
             <section className="card stack" aria-live="polite">
               <h2>Preview</h2>
+              {sum.canvas && (
+                <CanvasPreview
+                  canvas={sum.canvas}
+                  classes={classes}
+                  busy={busy}
+                  onChange={(id, use) => void guard(() => previewCanvas(id, use))}
+                />
+              )}
               <div className="row" style={{ gap: 20 }}>
                 {Object.entries(sum.counts)
                   .filter(([, n]) => n > 0)
@@ -361,24 +385,30 @@ export function ImportExportPage() {
                 </div>
               )}
               <div className="row">
-                <select
-                  className="select"
-                  style={{ width: 'auto' }}
-                  aria-label="If something already exists"
-                  value={strategy}
-                  onChange={(e) => setStrategy(e.target.value)}
-                >
-                  {STRATEGIES.map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
+                {!sum.canvas && (
+                  <select
+                    className="select"
+                    style={{ width: 'auto' }}
+                    aria-label="If something already exists"
+                    value={strategy}
+                    onChange={(e) => setStrategy(e.target.value)}
+                  >
+                    {STRATEGIES.map(([k, l]) => (
+                      <option key={k} value={k}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <span className="grow" />
                 <button className="btn" onClick={() => setSum(null)}>
                   Cancel
                 </button>
-                <button className="btn primary" disabled={busy} onClick={commit}>
+                <button
+                  className="btn primary"
+                  disabled={busy || sum.canvas?.classId === ''}
+                  onClick={commit}
+                >
                   Import
                 </button>
               </div>
@@ -509,7 +539,7 @@ export function ImportExportPage() {
                 <div className="row" key={h.id}>
                   <span>{new Date(h.at).toLocaleString()}</span>
                   <span className="badge">{h.source}</span>
-                  <span className="muted small">{h.strategy}</span>
+                  <span className="muted small">{h.source === 'canvas' ? '' : h.strategy}</span>
                   <span className="grow" />
                   {h.undoneAt ? (
                     <span className="muted small">undone</span>

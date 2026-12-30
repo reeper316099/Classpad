@@ -16,6 +16,7 @@ _Screenshots use the built-in demo data. Regenerate with `node scripts/screensho
 - **Grades you can trust**: exact-decimal engine, three grading modes, step-by-step "how was this calculated", what-if, "what do I need?", GPA planner. See [docs/GRADING.md](docs/GRADING.md).
 - **Notes** as real Markdown files, written in one live view like Notion: type `/` for blocks, drag to reorder, toggles, code, equations and tables. Plus wiki links, backlinks, templates and a PDF viewer. See [docs/EDITOR.md](docs/EDITOR.md).
 - **Planner**: timetable, calendar, tasks, workload heatmap, study timer and stats.
+- **Canvas grades**: save a course's Grades page from your browser and import it: scores, due dates, category weights and drop rules, with a preview and undo. See [docs/CANVAS_IMPORT.md](docs/CANVAS_IMPORT.md).
 - **Import** from a Notion export, CSV, ICS, Markdown or a JSON backup, with preview and undo. See [docs/NOTION_IMPORT.md](docs/NOTION_IMPORT.md).
 - **Optional modules** (off by default except Reading): journal, contacts, activities, jobs & internships, admissions, budget, flashcards with spaced repetition.
 - **Bring your data in and out**: gradebook CSV import, declarative [plugins](docs/PLUGINS.md) for other layouts, and a one-way export folder for your other apps.

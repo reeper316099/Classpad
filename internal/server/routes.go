@@ -975,7 +975,7 @@ func (a *App) registerRoutes() {
 	})
 
 	// ---- import and export ----
-	kinds := Enum("notion", "csv", "ics", "markdown", "json")
+	kinds := Enum("notion", "csv", "ics", "markdown", "json", "canvas")
 	csvCollection := Optional(Enum(CSVCollections...))
 	icsAs := Optional(Enum("tasks", "assignments"))
 	className := Optional(String().Max(200))
@@ -984,6 +984,7 @@ func (a *App) registerRoutes() {
 		F("kind", kinds), F("collection", csvCollection), F("text", Optional(String())),
 		F("dataBase64", Optional(String())), F("icsAs", icsAs), F("className", className),
 		F("dropTooltips", Optional(Bool())), F("pluginId", pluginID),
+		F("classId", Optional(String().Max(64))), F("useGrading", Optional(Bool())),
 	)
 	previewQuery := Obj(F("kind", kinds), F("collection", csvCollection), F("icsAs", icsAs), F("className", className), F("pluginId", pluginID))
 	preview := a.add("POST", "/import/preview", func(q *request) (any, error) {
@@ -1003,6 +1004,10 @@ func (a *App) registerRoutes() {
 			IcsAs: optStr(b, "icsAs"), ClassName: optStr(b, "className"), PluginID: optStr(b, "pluginId")}
 		if s := optStr(b, "dataBase64"); s != "" {
 			in.Data = unb64(s)
+		}
+		in.ClassID = optStr(b, "classId")
+		if v, ok := b.Get("useGrading").(bool); ok {
+			in.UseGrading = &v
 		}
 		if v, ok := b.Get("dropTooltips").(bool); ok {
 			in.DropTooltips = &v

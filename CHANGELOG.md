@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Canvas grade import.** Save a course's Grades page as HTML and import it under Import & export.
+  The preview shows what will be added or changed and how the class grade moves; re-importing
+  updates scores without duplicating, nothing is deleted, and the import can be undone. The steps
+  for saving the page are on the screen and in `docs/CANVAS_IMPORT.md`.
+
 ## 1.7.0 (2026-12-12)
 
 ### A new app shell

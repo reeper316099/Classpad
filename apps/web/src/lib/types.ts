@@ -133,7 +133,21 @@ export type ScoreInput =
   | { kind: 'points'; earned: number; possible?: number }
   | { kind: 'letter'; letter: string };
 
+export interface CanvasSummary {
+  course: string;
+  classId: string;
+  useGrading: boolean;
+  add?: { title: string; detail: string }[];
+  update?: { title: string; detail: string }[];
+  unchanged?: number;
+  onlyInClasspad?: number;
+  grading?: string;
+  before?: { percent: number; letter?: string } | null;
+  after?: { percent: number; letter?: string } | null;
+  warnings?: string[];
+}
 export interface ImportSummary {
+  canvas?: CanvasSummary;
   previewId: string;
   source: string;
   counts: Record<string, number>;
